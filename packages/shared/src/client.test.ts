@@ -49,6 +49,7 @@ describe('createApiClient', () => {
           ok: true,
           role: 'admin',
           userId: '11111111-1111-4111-8111-111111111111',
+          reviewerRegion: null,
         }),
         {
           status: 200,
@@ -67,6 +68,7 @@ describe('createApiClient', () => {
       ok: true,
       role: 'admin',
       userId: '11111111-1111-4111-8111-111111111111',
+      reviewerRegion: null,
     });
     expect(fetchMock).toHaveBeenCalledWith(
       'https://api.example.test/v1/admin/session',

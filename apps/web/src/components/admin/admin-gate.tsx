@@ -8,16 +8,16 @@ import { useAuth } from '@/lib/auth/auth-context';
 
 export type AdminGateProps = {
   readonly children: ReactNode;
-  /** Where to send signed-in non-admins (acceptance: redirected). */
+  /** Where to send signed-in non-staff (acceptance: redirected). */
   readonly forbiddenRedirectTo?: string;
 };
 
 /**
- * Requires Firebase sign-in + API admin role.
- * Non-admins are redirected away from admin tools.
+ * Requires Firebase sign-in + API admin or reviewer role.
+ * Non-staff are redirected away from admin tools.
  */
 export function AdminGate({ children, forbiddenRedirectTo = '/' }: AdminGateProps) {
-  const { adminAccess, signOut, user } = useAuth();
+  const { adminAccess, adminSession, signOut, user } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
@@ -50,11 +50,14 @@ export function AdminGate({ children, forbiddenRedirectTo = '/' }: AdminGateProp
     );
   }
 
+  const roleLabel =
+    adminAccess === 'reviewer' ? `reviewer (${adminSession?.reviewerRegion ?? 'region'})` : 'admin';
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-forest-800/10 pb-4">
         <p className="text-sm text-ink-muted">
-          Signed in as {user?.email ?? user?.displayName ?? 'admin'}
+          Signed in as {user?.email ?? user?.displayName ?? roleLabel} · {roleLabel}
         </p>
         <button
           type="button"

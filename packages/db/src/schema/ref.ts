@@ -103,6 +103,9 @@ export const taxonRegion = refSchema.table(
       .default(sql`'{}'::int[]`),
     reviewer: text('reviewer'),
     reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+    /** Conservation sign-off workflow: `approved` | `flagged` (null = pending). */
+    reviewStatus: text('review_status'),
+    reviewComment: text('review_comment'),
   },
   (table) => [primaryKey({ columns: [table.taxonId, table.regionId] })],
 );

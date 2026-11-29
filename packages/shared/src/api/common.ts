@@ -48,8 +48,12 @@ export type Confidence = z.infer<typeof ConfidenceSchema>;
 export const ForecastStatusSchema = z.enum(['ok', 'unavailable', 'lockout', 'not_covered']);
 export type ForecastStatus = z.infer<typeof ForecastStatusSchema>;
 
-export const UserRoleSchema = z.enum(['user', 'admin']);
+export const UserRoleSchema = z.enum(['user', 'admin', 'reviewer']);
 export type UserRole = z.infer<typeof UserRoleSchema>;
+
+/** Conservation review workflow on `ref.taxon_region` (null in DB = pending). */
+export const TaxonRegionReviewStatusSchema = z.enum(['approved', 'flagged']);
+export type TaxonRegionReviewStatus = z.infer<typeof TaxonRegionReviewStatusSchema>;
 
 export const LocaleSchema = z.enum(['en', 'ur']);
 export type Locale = z.infer<typeof LocaleSchema>;

@@ -29,6 +29,7 @@
     "places": "tsx src/seed-places.ts",
     "cards": "tsx src/seed-cards.ts",
     "challenges": "tsx src/seed-challenges.ts",
+    "sensitivity-export": "tsx src/sensitivity-export.ts",
     "generate": "drizzle-kit generate"
   },
   "dependencies": {

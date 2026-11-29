@@ -8,7 +8,8 @@ export default function AdminPage() {
         <h1 className="font-display text-3xl text-ink sm:text-4xl">Admin</h1>
         <p className="mt-2 max-w-prose text-ink-muted">
           Curate species cards and sensitivity tiers, moderate challenge entries, and check
-          ingestion runs. Sign-in is Firebase; the admin role is checked through the API.
+          ingestion runs. Conservation reviewers only see tiers for their assigned region. Sign-in
+          is Firebase; roles are checked through the API.
         </p>
       </header>
       <AdminHub />

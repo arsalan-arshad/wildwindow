@@ -46,7 +46,9 @@ const WORKER_PASSWORD = process.env['WW_WORKER_DB_PASSWORD'] ?? 'ww_worker_test_
 
 const MOCK_UID_ADMIN = 'mock-firebase-uid-admin-t513';
 const MOCK_UID_USER = 'mock-firebase-uid-user-t513';
+const MOCK_UID_REVIEWER = 'mock-firebase-uid-reviewer-t513';
 const MOCK_EMAIL_ADMIN = 'admin-t513@example.com';
+const MOCK_EMAIL_REVIEWER = 'reviewer-t513@example.com';
 
 const GLASGOW_R7 = latLngToCell(55.86515, -4.25763, 7);
 const GLASGOW_R5 = cellToParent(GLASGOW_R7, 5);
@@ -106,7 +108,7 @@ describe('T5.13 Admin endpoints and audit log', () => {
       otterId = otterRow.id;
 
       const regionRows = await db
-        .select({ id: regions.id })
+        .select({ id: regions.id, slug: regions.slug })
         .from(regions)
         .where(eq(regions.slug, 'scotland'))
         .limit(1);
@@ -217,6 +219,11 @@ describe('T5.13 Admin endpoints and audit log', () => {
       email: 'user-t513@example.com',
       name: 'User T513',
     });
+    mockVerifier.tokens.set('token-reviewer', {
+      uid: MOCK_UID_REVIEWER,
+      email: MOCK_EMAIL_REVIEWER,
+      name: 'WildScot Reviewer',
+    });
 
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
@@ -241,6 +248,8 @@ describe('T5.13 Admin endpoints and audit log', () => {
           lockoutMonths: originalOtterLockout,
           reviewer: null,
           reviewedAt: null,
+          reviewStatus: null,
+          reviewComment: null,
         })
         .where(and(eq(taxonRegion.taxonId, otterId), eq(taxonRegion.regionId, regionScotlandId)));
       await owner.db.delete(forecastCache).where(eq(forecastCache.taxonId, otterId));
@@ -253,7 +262,11 @@ describe('T5.13 Admin endpoints and audit log', () => {
         .select({ id: users.id })
         .from(users)
         .where(eq(users.firebaseUid, MOCK_UID_USER));
-      const actorIds = [...adminRows, ...userRows].map((row) => row.id);
+      const reviewerRows = await owner.db
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.firebaseUid, MOCK_UID_REVIEWER));
+      const actorIds = [...adminRows, ...userRows, ...reviewerRows].map((row) => row.id);
       for (const actorId of actorIds) {
         await owner.db.delete(auditLog).where(eq(auditLog.actorUserId, actorId));
       }
@@ -280,6 +293,7 @@ describe('T5.13 Admin endpoints and audit log', () => {
       try {
         await db.delete(users).where(eq(users.firebaseUid, MOCK_UID_ADMIN));
         await db.delete(users).where(eq(users.firebaseUid, MOCK_UID_USER));
+        await db.delete(users).where(eq(users.firebaseUid, MOCK_UID_REVIEWER));
       } finally {
         await pool.end();
       }
@@ -298,6 +312,8 @@ describe('T5.13 Admin endpoints and audit log', () => {
           lockoutMonths: originalOtterLockout,
           reviewer: null,
           reviewedAt: null,
+          reviewStatus: null,
+          reviewComment: null,
         })
         .where(and(eq(taxonRegion.taxonId, otterId), eq(taxonRegion.regionId, regionScotlandId)));
     } finally {
@@ -315,7 +331,10 @@ describe('T5.13 Admin endpoints and audit log', () => {
       connectionString: roleConnectionUrl(DATABASE_URL, 'ww_api', API_PASSWORD),
     });
     try {
-      await db.update(users).set({ role: 'admin' }).where(eq(users.firebaseUid, MOCK_UID_ADMIN));
+      await db
+        .update(users)
+        .set({ role: 'admin', reviewerRegion: null })
+        .where(eq(users.firebaseUid, MOCK_UID_ADMIN));
       const rows = await db
         .select({ id: users.id })
         .from(users)
@@ -326,6 +345,33 @@ describe('T5.13 Admin endpoints and audit log', () => {
         throw new Error('admin user missing after upsert');
       }
       adminUserId = row.id;
+      return row.id;
+    } finally {
+      await pool.end();
+    }
+  }
+
+  async function promoteReviewer(region: 'scotland' | 'sindh' = 'scotland'): Promise<string> {
+    const server = app.getHttpServer() as Parameters<typeof request>[0];
+    await request(server).get('/v1/me').set('Authorization', 'Bearer token-reviewer').expect(200);
+
+    const { db, pool } = createDb({
+      connectionString: roleConnectionUrl(DATABASE_URL, 'ww_api', API_PASSWORD),
+    });
+    try {
+      await db
+        .update(users)
+        .set({ role: 'reviewer', reviewerRegion: region })
+        .where(eq(users.firebaseUid, MOCK_UID_REVIEWER));
+      const rows = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.firebaseUid, MOCK_UID_REVIEWER))
+        .limit(1);
+      const row = rows[0];
+      if (row === undefined) {
+        throw new Error('reviewer user missing after upsert');
+      }
       return row.id;
     } finally {
       await pool.end();
@@ -574,5 +620,89 @@ describe('T5.13 Admin endpoints and audit log', () => {
       .expect(200);
     const parsedRuns = AdminIngestRunsResponseSchema.parse(runs.body);
     expect(parsedRuns.runs.some((run) => run.gbifDownloadKey === '0000000-admin-e2e')).toBe(true);
+  });
+
+  it('reviewer can list/approve own region but gets 403 on cards, moderation, ingest, and other region', async () => {
+    const server = app.getHttpServer() as Parameters<typeof request>[0];
+    await promoteReviewer('scotland');
+
+    const session = await request(server)
+      .get('/v1/admin/session')
+      .set('Authorization', 'Bearer token-reviewer')
+      .expect(200);
+    expect(session.body).toMatchObject({
+      ok: true,
+      role: 'reviewer',
+      reviewerRegion: 'scotland',
+    });
+
+    const list = await request(server)
+      .get('/v1/admin/taxon-regions')
+      .query({ region: 'scotland' })
+      .set('Authorization', 'Bearer token-reviewer')
+      .expect(200);
+    expect(Array.isArray((list.body as { rows: unknown[] }).rows)).toBe(true);
+
+    const approved = await request(server)
+      .patch(`/v1/admin/taxon-region/${String(otterId)}/scotland/review`)
+      .set('Authorization', 'Bearer token-reviewer')
+      .send({ status: 'approved', comment: 'Looks right for Scotland' })
+      .expect(200);
+    const approvedBody = AdminTaxonRegionSchema.parse(approved.body);
+    expect(approvedBody.reviewStatus).toBe('approved');
+    expect(approvedBody.reviewer).toBe('WildScot Reviewer');
+    expect(approvedBody.reviewedAt).not.toBeNull();
+
+    await request(server)
+      .get('/v1/admin/taxon-regions')
+      .query({ region: 'sindh' })
+      .set('Authorization', 'Bearer token-reviewer')
+      .expect(403);
+
+    await request(server)
+      .get(`/v1/admin/taxon-region/${String(otterId)}/sindh`)
+      .set('Authorization', 'Bearer token-reviewer')
+      .expect(403);
+
+    await request(server)
+      .patch(`/v1/admin/taxon-region/${String(otterId)}/scotland`)
+      .set('Authorization', 'Bearer token-reviewer')
+      .send({ tier: 'open' })
+      .expect(403);
+
+    await request(server)
+      .patch(`/v1/admin/species/${String(otterId)}`)
+      .set('Authorization', 'Bearer token-reviewer')
+      .send({ region: 'scotland', bodyMd: 'should not work' })
+      .expect(403);
+
+    await request(server)
+      .get('/v1/admin/challenge-entries')
+      .set('Authorization', 'Bearer token-reviewer')
+      .expect(403);
+
+    await request(server)
+      .get('/v1/admin/ingest-runs')
+      .set('Authorization', 'Bearer token-reviewer')
+      .expect(403);
+
+    const { db, pool } = createDb({
+      connectionString: roleConnectionUrl(DATABASE_URL, 'ww_api', API_PASSWORD),
+    });
+    try {
+      const audits = await db
+        .select({ action: auditLog.action })
+        .from(auditLog)
+        .where(
+          and(
+            eq(auditLog.entity, 'taxon_region'),
+            eq(auditLog.entityId, `${String(otterId)}:scotland`),
+            eq(auditLog.action, 'taxon_region.review'),
+          ),
+        );
+      expect(audits.length).toBeGreaterThanOrEqual(1);
+    } finally {
+      await pool.end();
+    }
   });
 });

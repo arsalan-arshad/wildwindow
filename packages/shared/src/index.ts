@@ -65,6 +65,8 @@ export type {
   SensitivityReviewRow,
   WriteSensitivityReviewOptions,
 } from './sensitivity-review.js';
+export { applyApprovedSignOffs, serializeSensitiveSpeciesFile } from './sensitivity-export.js';
+export type { ApprovedSensitivitySignOff, SensitivityExportResult } from './sensitivity-export.js';
 export {
   ANALYTICS_EVENT_ALLOWLIST,
   ANALYTICS_FORBIDDEN_KEYS,

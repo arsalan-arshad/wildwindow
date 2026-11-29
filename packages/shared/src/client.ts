@@ -9,7 +9,10 @@ import {
   AdminSpeciesQuerySchema,
   AdminSpeciesResponseSchema,
   AdminTaxonRegionPatchSchema,
+  AdminTaxonRegionReviewPatchSchema,
   AdminTaxonRegionSchema,
+  AdminTaxonRegionsQuerySchema,
+  AdminTaxonRegionsResponseSchema,
   type AdminChallengeEntriesQuery,
   type AdminChallengeEntriesResponse,
   type AdminChallengeEntry,
@@ -21,6 +24,9 @@ import {
   type AdminSpeciesResponse,
   type AdminTaxonRegion,
   type AdminTaxonRegionPatch,
+  type AdminTaxonRegionReviewPatch,
+  type AdminTaxonRegionsQuery,
+  type AdminTaxonRegionsResponse,
 } from './api/admin.js';
 import { AreaResponseSchema, type AreaResponse } from './api/areas.js';
 import { AttributionsResponseSchema, type AttributionsResponse } from './api/attributions.js';
@@ -184,12 +190,20 @@ export type ApiClient = {
       get: (taxonId: string, query: AdminSpeciesQuery) => Promise<AdminSpeciesResponse>;
       patch: (taxonId: string, body: AdminSpeciesCardPatch) => Promise<AdminSpeciesResponse>;
     };
+    taxonRegions: {
+      list: (query: AdminTaxonRegionsQuery) => Promise<AdminTaxonRegionsResponse>;
+    };
     taxonRegion: {
       get: (taxonId: string, region: string) => Promise<AdminTaxonRegion>;
       patch: (
         taxonId: string,
         region: string,
         body: AdminTaxonRegionPatch,
+      ) => Promise<AdminTaxonRegion>;
+      review: (
+        taxonId: string,
+        region: string,
+        body: AdminTaxonRegionReviewPatch,
       ) => Promise<AdminTaxonRegion>;
     };
     challengeEntries: {
@@ -483,6 +497,18 @@ export function createApiClient(options: CreateApiClientOptions): ApiClient {
           );
         },
       },
+      taxonRegions: {
+        list: (query) => {
+          const parsed = AdminTaxonRegionsQuerySchema.parse(query);
+          const qs = toSearchParams({
+            region: parsed.region,
+            reviewStatus: parsed.reviewStatus,
+          });
+          return requestJson('GET', `/v1/admin/taxon-regions${qs}`, (data) =>
+            AdminTaxonRegionsResponseSchema.parse(data),
+          );
+        },
+      },
       taxonRegion: {
         get: (taxonId, region) =>
           requestJson(
@@ -495,6 +521,15 @@ export function createApiClient(options: CreateApiClientOptions): ApiClient {
           return requestJson(
             'PATCH',
             `/v1/admin/taxon-region/${encodeURIComponent(taxonId)}/${encodeURIComponent(region)}`,
+            (data) => AdminTaxonRegionSchema.parse(data),
+            parsed,
+          );
+        },
+        review: (taxonId, region, body) => {
+          const parsed = AdminTaxonRegionReviewPatchSchema.parse(body);
+          return requestJson(
+            'PATCH',
+            `/v1/admin/taxon-region/${encodeURIComponent(taxonId)}/${encodeURIComponent(region)}/review`,
             (data) => AdminTaxonRegionSchema.parse(data),
             parsed,
           );

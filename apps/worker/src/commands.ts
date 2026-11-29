@@ -6,6 +6,7 @@ import { runGbifFetch } from './gbif/fetch.js';
 import { runGbifLoad } from './gbif/load.js';
 import { runGbifRequest } from './gbif/request.js';
 import { runMakeAdmin } from './make-admin.js';
+import { runMakeReviewer, runRevokeReviewer } from './make-reviewer.js';
 import { defaultBetaSpeciesPath, defaultDownloadDir } from './paths.js';
 import { runPurgeDeleted } from './purge-deleted.js';
 import { parsePipelineRegions, runIngestPipeline } from './schedule/ingest-pipeline.js';
@@ -192,6 +193,42 @@ export function createProgram(): Command {
           email: result.email,
           role: result.role,
           alreadyAdmin: result.alreadyAdmin,
+        }),
+      );
+    });
+
+  program
+    .command('make-reviewer')
+    .description(
+      'Set app.users.role = reviewer with an assigned region (scotland|sindh; uses DATABASE_URL)',
+    )
+    .argument('<email>', 'user email (must already exist from a prior sign-in upsert)')
+    .requiredOption('--region <slug>', 'scotland or sindh', parseRegion)
+    .action(async (email: string, opts: { region: IngestRegion }) => {
+      const result = await runMakeReviewer({ email, region: opts.region });
+      console.log(
+        JSON.stringify({
+          userId: result.userId,
+          email: result.email,
+          role: result.role,
+          reviewerRegion: result.reviewerRegion,
+          alreadyReviewer: result.alreadyReviewer,
+        }),
+      );
+    });
+
+  program
+    .command('revoke-reviewer')
+    .description('Clear reviewer role back to user (uses DATABASE_URL)')
+    .argument('<email>', 'user email')
+    .action(async (email: string) => {
+      const result = await runRevokeReviewer({ email });
+      console.log(
+        JSON.stringify({
+          userId: result.userId,
+          email: result.email,
+          role: result.role,
+          wasReviewer: result.wasReviewer,
         }),
       );
     });
