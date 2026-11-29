@@ -434,9 +434,9 @@ species:
     resolvedAt: 2026-11-17T18:18:52.895Z
     matchType: EXACT
     reviewNeeded: false
-  - scientificName: Axis axis
+  - scientificName: Axis porcinus
     commonNames:
-      en: Chital
+      en: Hog deer
     group: mammal
     effortGroup: Mammalia
     regions:
@@ -444,8 +444,8 @@ species:
     coastal: false
     activityPattern: crepuscular
     challengeEligible: false
-    gbifTaxonKey: 2440934
-    resolvedAt: 2026-11-17T18:18:52.895Z
+    gbifTaxonKey: 5220128
+    resolvedAt: 2026-11-29T07:54:36.000Z
     matchType: EXACT
     reviewNeeded: false
   - scientificName: Sus scrofa

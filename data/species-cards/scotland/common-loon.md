@@ -27,18 +27,21 @@ ethicsMd: |
   - Leave nests, dens, haul-outs, leks and young alone
   - Share locations only at the coarseness WildWindow allows (No-Pin Promise)
 legalMd: |
-  Scotland: follow the Wildlife and Countryside Act 1981 (as amended in Scotland) and the Scottish Outdoor Access Code. If this species is Schedule 1, photography at or near the nest needs a NatureScot licence — when unsure, assume a licence is required and keep well away from nests. Draft wording — confirm before launch (PRD E8).
+  Scotland: the great northern diver (common loon) is a Schedule 1 bird under the Wildlife and Countryside Act 1981 (the Act lists "Divers (all species)"). It is an offence to intentionally or recklessly disturb it while it is building a nest or is in, on or near a nest with eggs or young, or to disturb its dependent young. Photography at or near a nest needs a NatureScot licence. Follow the Scottish Outdoor Access Code.
+  This is not legal advice. Draft wording, to be checked before launch (PRD E8).
 ---
 
 ## Fieldcraft
 
-Large lochs and coastal waters. Keep well back from nesting shores; divers are sensitive to boats and shore walkers near nests. Calm water at dawn gives clean reflections without chasing birds.
+Most birds in Scotland are winter visitors on the coast and large lochs. Photograph from the shore or a boat already on a public route, with a long lens, and do not chase birds on the water. If you ever find a diver on a loch in summer, stay well back from the shore — even rare nesting attempts are Schedule 1, and boats or walkers close to the bank can cause the nest to fail. Calm water at dawn gives clean reflections without moving closer.
 
-Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **low light** (dawn, dusk or night). Starting points only — expose for the subject and respect local light.
+Scene keys: **perched** (on the water), **flight**, **low light**. These are starting points only.
 
 ## Sources
 
-- National Audubon Society — Guide to Ethical Bird Photography (no baiting, no playback, distance, leave nests alone)
-- WildWindow PRD E7 (field ethics) and E8 (regional legal notes)
-- Beta species entry: `Gavia immer` / scotland (`data/beta-species.yaml`)
-- Status: **draft** — needs Arsalan + expert photographer review before `reviewed` (T8.2)
+- National Audubon Society — Guide to Ethical Bird Photography: https://www.audubon.org/photography/awards/audubons-guide-ethical-bird-photography-and-videography
+- Wildlife and Countryside Act 1981, Schedule 1 (Divers, all species): https://www.legislation.gov.uk/ukpga/1981/69/schedule/1
+- NatureScot — Licensing: wildlife photography in Scotland: https://www.nature.scot/guidance-licensing-wildlife-photography-scotland
+- BTO BirdFacts — Great northern diver: https://www.bto.org/learn/about-birds/birdfacts/great-northern-diver
+- IUCN Red List: _Gavia immer_, Least Concern (via GBIF taxon 2481962)
+- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)

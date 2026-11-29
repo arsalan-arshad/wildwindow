@@ -142,7 +142,7 @@ describe('T2.6 / T2.7 seeds', () => {
         WHERE t.scientific_name = 'Pandion haliaetus' AND r.slug = 'scotland'
         `,
       );
-      expect(ospreyLockout.rows[0]?.lockout_months).toEqual([3, 4, 5, 6, 7, 8]);
+      expect(ospreyLockout.rows[0]?.lockout_months).toEqual([3, 4, 5, 6, 7, 8, 9]);
 
       // Every sensitive row for a beta taxon must match what we seeded.
       for (const row of sensitiveSpecies.species) {

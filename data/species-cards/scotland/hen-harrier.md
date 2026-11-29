@@ -27,7 +27,8 @@ ethicsMd: |
   - Leave nests, dens, haul-outs, leks and young alone
   - Share locations only at the coarseness WildWindow allows (No-Pin Promise)
 legalMd: |
-  Scotland: this species is treated as Schedule 1 / highly sensitive for nesting. Photography at or near the nest requires a NatureScot licence under the Wildlife and Countryside Act 1981 (as amended in Scotland). Stay away from nests, leks and dependent young; follow the Scottish Outdoor Access Code. Draft wording — confirm with NatureScot guidance before treating as legal advice (PRD E8).
+  Scotland: the hen harrier is listed on Schedule 1 of the Wildlife and Countryside Act 1981 (as amended in Scotland). It is an offence to intentionally or recklessly disturb it while it is building a nest or is in, on or near a nest with eggs or young, or to disturb its dependent young. Photography at or near a nest needs a NatureScot licence. Follow the Scottish Outdoor Access Code.
+  This is not legal advice. Draft wording, to be checked before launch (PRD E8).
 ---
 
 ## Fieldcraft
@@ -38,8 +39,8 @@ Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **lo
 
 ## Sources
 
-- National Audubon Society — Guide to Ethical Bird Photography (no baiting, no playback, distance, leave nests alone)
-- WildWindow PRD E7 (field ethics) and E8 (regional legal notes)
-- Beta species entry: `Circus cyaneus` / scotland (`data/beta-species.yaml`)
-- NatureScot / Wildlife and Countryside Act 1981 (as amended in Scotland) — Schedule 1 nest photography licensing
-- Status: **draft** — needs Arsalan + expert photographer review before `reviewed` (T8.2)
+- National Audubon Society — Guide to Ethical Bird Photography: https://www.audubon.org/photography/awards/audubons-guide-ethical-bird-photography-and-videography
+- Wildlife and Countryside Act 1981, Schedule 1: https://www.legislation.gov.uk/ukpga/1981/69/schedule/1
+- NatureScot — Licensing: wildlife photography in Scotland: https://www.nature.scot/guidance-licensing-wildlife-photography-scotland
+- IUCN Red List: _Circus cyaneus_, Least Concern (via GBIF taxon 2480487)
+- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)

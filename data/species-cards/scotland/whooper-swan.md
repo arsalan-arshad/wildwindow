@@ -27,18 +27,20 @@ ethicsMd: |
   - Leave nests, dens, haul-outs, leks and young alone
   - Share locations only at the coarseness WildWindow allows (No-Pin Promise)
 legalMd: |
-  Scotland: follow the Wildlife and Countryside Act 1981 (as amended in Scotland) and the Scottish Outdoor Access Code. If this species is Schedule 1, photography at or near the nest needs a NatureScot licence — when unsure, assume a licence is required and keep well away from nests. Draft wording — confirm before launch (PRD E8).
+  Scotland: the whooper swan is a Schedule 1 bird under the Wildlife and Countryside Act 1981 (as amended in Scotland). It is an offence to intentionally or recklessly disturb it while it is building a nest or is in, on or near a nest with eggs or young, or to disturb its dependent young. Photography at or near a nest needs a NatureScot licence. Follow the Scottish Outdoor Access Code.
+  This is not legal advice. Draft wording, to be checked before launch (PRD E8).
 ---
 
 ## Fieldcraft
 
-Winter wetlands and flooded fields. Whooper swans need space to take off; do not corner flocks against fences or roads. A long lens from a bank or hide keeps you out of their flight path.
+In winter, photograph flocks on wetlands and flooded fields from a bank or other cover, with a long lens. Whooper swans need a long run to take off; do not corner flocks against fences or roads. A few pairs nest in Scotland. Do not look for those nests or photograph them — they have Schedule 1 protection.
 
-Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **low light** (dawn, dusk or night). Starting points only — expose for the subject and respect local light.
+Scene keys: **perched** (on water or pasture), **flight**, **low light**. These are starting points only.
 
 ## Sources
 
-- National Audubon Society — Guide to Ethical Bird Photography (no baiting, no playback, distance, leave nests alone)
-- WildWindow PRD E7 (field ethics) and E8 (regional legal notes)
-- Beta species entry: `Cygnus cygnus` / scotland (`data/beta-species.yaml`)
-- Status: **draft** — needs Arsalan + expert photographer review before `reviewed` (T8.2)
+- National Audubon Society — Guide to Ethical Bird Photography: https://www.audubon.org/photography/awards/audubons-guide-ethical-bird-photography-and-videography
+- Wildlife and Countryside Act 1981, Schedule 1 (Whooper swan): https://www.legislation.gov.uk/ukpga/1981/69/schedule/1
+- NatureScot — Licensing: wildlife photography in Scotland: https://www.nature.scot/guidance-licensing-wildlife-photography-scotland
+- IUCN Red List: _Cygnus cygnus_, Least Concern (via GBIF taxon 2498347)
+- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
