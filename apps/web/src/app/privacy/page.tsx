@@ -122,7 +122,9 @@ export default function PrivacyPage() {
               contact@arsalandev.studio
             </a>{' '}
             from the address you used to join and ask us to remove your waitlist entry. In the app,
-            account deletion and data export are planned product features (App Store and UK GDPR).
+            you can export your data and request account deletion (soft-delete, then hard purge of
+            app records after about 30 days). Waitlist entries are separate from accounts — email us
+            to remove a waitlist signup.
           </p>
         </section>
 

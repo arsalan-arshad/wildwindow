@@ -637,10 +637,12 @@ Status legend: `- [ ]` todo · `- [x]` done · `- [~]` in progress (add a note) 
   - Acceptance test: p95 < 400 ms warm locally on the full ingested data; results in `reports/perf-YYYY-MM-DD.md`.
   - Done: 2026-11-26 — `pnpm perf:forecast` / `perf:forecast:smoke` (autocannon + sequential warm p95 gate); migration `0007_forecast_perf_indexes` for `taxon_cell_week` / `effort_cell_week` history lookups; CI smoke skips without params/API; Nest smoke test + index test; `reports/perf-2026-11-26.md` documents local full-ingest re-run (agent VM had no PostGIS).
 
-- [ ] **T9.9 Store and legal readiness** 🧑
+- [!] **T9.9 Store and legal readiness** 🧑
   - Depends on: T7.2, T6.12
   - Do: draft the App Store privacy labels and the Google Play Data safety answers from the real data flows; the age rating (13+); the support URL; and a checklist of the licences that still need confirming (weather commercial terms, tide, eBird).
   - Acceptance test: `docs/STORE_READINESS.md` exists, with every answer linked to the code path it describes.
+  - Draft done: 2026-11-29 — `docs/STORE_READINESS.md` (App Store + Play drafts, 13+, support URL `https://wildwindow.arsalandev.studio`, licence checklist with code citations). EAS/store submit stays human.
+  - Blocked: needs Arsalan – (1) confirm store support email (draft `contact@arsalandev.studio`); (2) legal entity / seller name; (3) legal review of `/privacy` + `/terms` (remove DRAFT); (4) weather commercial terms (MET Norway prod; Open-Meteo not without plan); (5) tide stays `none` or pick licensed provider; (6) keep eBird off until Cornell written permission + `EBIRD_PERMISSION_REF`; (7) EAS submit / console uploads; (8) Firebase Auth + waitlist cleanup after account purge (not automated today — documented in STORE_READINESS §3.8).
 
 - [ ] **T9.10 Private beta launch** 🧑
   - Depends on: T9.1–T9.9, T9.11, T8.2, T8.3, T8.4
