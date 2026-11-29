@@ -1,45 +1,56 @@
 ---
+# slug: osprey · region: scotland · status: draft (derived; no review stamps yet)
+# Tier: highly_protected. Forecasts are off during the breeding lockout and areas are shown as a label only, never as map cells.
 scientificName: Pandion haliaetus
 settings:
   perched:
-    shutter: '1/500'
-    aperture: 'f/5.6'
-    iso: '400'
-    focusMode: 'AF-S / single-point'
-    driveMode: 'Single'
+    shutter: '1/1000–1/2000'
+    aperture: 'f/6.3–f/8'
+    iso: '200–1600'
+    focusMode: 'AF-C, animal-eye'
+    driveMode: 'Continuous low'
   flight:
-    shutter: '1/2000'
-    aperture: 'f/5.6'
-    iso: '800'
-    focusMode: 'AF-C / zone or animal-eye'
+    note: 'Hunting, hovering and the plunge-dive'
+    shutter: '1/3200–1/4000'
+    aperture: 'f/7.1–f/9'
+    iso: '800–3200 (auto ISO)'
+    focusMode: 'AF-C, zone / wide tracking'
     driveMode: 'Continuous high'
   lowLight:
-    shutter: '1/320'
-    aperture: 'f/4'
-    iso: '1600'
-    focusMode: 'AF-C / flexible spot'
-    driveMode: 'Continuous low'
+    shutter: '1/1000–1/1600 (dives still need speed)'
+    aperture: 'wide open'
+    iso: '3200–6400'
+    focusMode: 'AF-C, zone'
+    driveMode: 'Continuous high'
 ethicsMd: |
-  Follow the Audubon Guide to Ethical Bird Photography (same principles for birds):
-  - No baiting or luring for photographs
-  - No playback of calls or song for photographs
-  - Keep your distance; if the animal changes behaviour, you are too close
-  - Leave nests, dens, haul-outs, leks and young alone
-  - Share locations only at the coarseness WildWindow allows (No-Pin Promise)
+  Follows the Audubon Guide to Ethical Bird Photography:
+  - Never look for, approach or photograph an osprey nest. Nest photography is a licensed activity, and the answer is no without a NatureScot licence.
+  - Watch only from official public viewing hides, licensed fish-farm or fishery hides that run as commercial operations, and public paths. Never set up your own hide near a nest.
+  - No baiting (no thrown or staged fish) and no playback.
+  - No drones anywhere near ospreys.
+  - If a bird alarm-calls, circles over you or leaves a perch or nest, you are too close. Leave at once.
+  - Never share nests, perches or fishing spots. WildWindow shows ospreys only as a large named area outside the lockout (No-Pin Promise).
 legalMd: |
-  Scotland: this species is treated as Schedule 1 / highly sensitive for nesting. Photography at or near the nest requires a NatureScot licence under the Wildlife and Countryside Act 1981 (as amended in Scotland). Stay away from nests, leks and dependent young; follow the Scottish Outdoor Access Code. Draft wording — confirm with NatureScot guidance before treating as legal advice (PRD E8).
+  Scotland: the osprey is on Schedule 1 of the Wildlife and Countryside Act 1981 (as amended in Scotland). It is an offence to intentionally or recklessly disturb it while it is building a nest or is in, on or near a nest with eggs or young, or to disturb its dependent young. Photography at or near a nest needs a NatureScot licence. Taking, damaging or interfering with a nest in use is an offence for all wild birds. Follow the Scottish Outdoor Access Code.
+  This is not legal advice. Draft wording, to be checked before launch (PRD E8).
 ---
 
 ## Fieldcraft
 
-Watch known fishing waters from a distance with a long lens. Never approach nest platforms or trees in the breeding season — Schedule 1 nesting birds need a NatureScot licence for photography at or near the nest. Favour flight and fishing behaviour well away from nest sites.
+- Ospreys are summer visitors to Scotland, roughly late March to September. WildWindow switches osprey forecasts off from March to September, which covers breeding and young birds until they migrate, so plan with the public and commercial viewing options instead.
+- The safest way to get fishing shots is a commercial fishery or trout-farm hide that runs legally and away from nests. Book ahead, follow their rules, and expect dawn starts.
+- For dives, pre-focus on the water at the expected distance, keep the shutter at 1/3200 or faster, and stop down a little for depth when the bird hits the water. Shoot bursts as it lifts off with a fish.
+- Clean backgrounds come from side light at a low sun angle and dark water or trees behind. Watch your highlights on the white underside.
+- From public paths, use binoculars first. A distant bird in its habitat is a valid photograph. Don't move closer to get it bigger.
 
-Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **low light** (dawn, dusk or night). Starting points only — expose for the subject and respect local light.
+Scene keys: **perched**, **flight** (hunting / diving), **low light**. These are starting points only.
 
 ## Sources
 
-- National Audubon Society — Guide to Ethical Bird Photography (no baiting, no playback, distance, leave nests alone)
-- WildWindow PRD E7 (field ethics) and E8 (regional legal notes)
-- Beta species entry: `Pandion haliaetus` / scotland (`data/beta-species.yaml`)
-- NatureScot / Wildlife and Countryside Act 1981 (as amended in Scotland) — Schedule 1 nest photography licensing
-- Status: **draft** — needs Arsalan + expert photographer review before `reviewed` (T8.2)
+- National Audubon Society — Guide to Ethical Bird Photography: https://www.audubon.org/photography/awards/audubons-guide-ethical-bird-photography-and-videography
+- Wildlife and Countryside Act 1981, Schedule 1 Part I (Osprey, _Pandion haliaetus_): https://www.legislation.gov.uk/ukpga/1981/69/schedule/1
+- NatureScot — licensing disturbance of wild birds (Schedule 1): https://www.nature.scot/doc/guidance-licensing-disturbance-wild-birds-protected-under-wildlife-and-countryside-act-1981-and
+- NatureScot — Licensing: wildlife photography in Scotland: https://www.nature.scot/guidance-licensing-wildlife-photography-scotland
+- Scottish Outdoor Access Code: https://www.outdooraccess-scotland.scot/
+- IUCN Red List: _Pandion haliaetus_, Least Concern (via GBIF taxon 2480726)
+- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)

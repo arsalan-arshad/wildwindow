@@ -6,26 +6,57 @@ species:
   - scientificName: Alcedo atthis
     region: scotland
     tier: open
+    notes: >-
+      Common kingfisher. Schedule 1 Part I bird (WCA 1981). Kept open because it is the live Kingfisher Month challenge species,
+      and PRD US-13 AC5 plus the challenge code require open in every region. No sites are ever shown: open cells are ~5 km² and need at least 5 records and 3 observers.
+      Card covers the Schedule 1 nest law. Reviewer may raise to protected with a Mar–Aug lockout only after the challenge rules are changed.
+      Links: https://www.legislation.gov.uk/ukpga/1981/69/schedule/1 ;
+      https://www.nature.scot/doc/guidance-licensing-disturbance-wild-birds-protected-under-wildlife-and-countryside-act-1981-and ;
+      https://www.gbif.org/species/2475532 ; IUCN LC https://www.iucnredlist.org/search?query=Alcedo%20atthis
 
   - scientificName: Sciurus vulgaris
     region: scotland
     tier: open
+    notes: >-
+      Red squirrel. IUCN Least Concern globally. WCA Sch 5/6 protects dreys and squirrels occupying them, not places where they
+      only feed. Open res-7 cells with at least 5 records and 3 observers do not point to individual dreys.
+      Links: https://www.nature.scot/professional-advice/protected-areas-and-species/protected-species/protected-species-z-guide/protected-species-red-squirrels ;
+      https://www.gbif.org/species/8211070 ; https://www.iucnredlist.org/search?query=Sciurus%20vulgaris
 
   - scientificName: Halichoerus grypus
     region: scotland
     tier: open
+    notes: >-
+      Grey seal. IUCN Least Concern. Marine (Scotland) Act 2010 protects all seals, and s.117 makes harassment at the 194 designated
+      haul-outs an offence. Those sites are already public (gov.scot map), so an open cell adds little risk. Pupping colonies (about Sep–Dec) are the main concern.
+      Links: https://www.nature.scot/professional-advice/protected-areas-and-species/protected-species/protected-species-z-guide/protected-species-seals ;
+      https://www.legislation.gov.uk/asp/2010/5/section/117 ; https://www.gbif.org/species/2434806
 
   - scientificName: Phoca vitulina
     region: scotland
-    tier: open
-
+    tier: protected
+    lockoutMonths: [6, 7]
+    notes: >-
+      Harbour seal. Marine (Scotland) Act 2010 protects all seals, and s.117 makes harassment at designated
+      haul-outs an offence. Scottish harbour-seal counts in 2021–25 were a record low (NatureScot Research Report 1421),
+      so this is protected rather than open (higher tier when unsure). A Jun–Jul lockout covers the pupping season.
+      Links: https://www.nature.scot/professional-advice/protected-areas-and-species/protected-species/protected-species-z-guide/protected-species-seals ;
+      https://www.legislation.gov.uk/asp/2010/5/section/117 ; https://www.gbif.org/species/2434793
   - scientificName: Cervus elaphus
     region: scotland
     tier: open
+    notes: >-
+      Red deer. Abundant, IUCN LC, no special protection for watching. Managed under the Deer (Scotland) Act 1996.
+      Calving-season risk is handled in the card ethics (open tier has no lockout).
+      Links: https://www.legislation.gov.uk/ukpga/1996/58/contents ; https://www.gbif.org/species/2440958
 
   - scientificName: Capreolus capreolus
     region: scotland
     tier: open
+    notes: >-
+      Roe deer. Widespread, IUCN LC, no special protection for watching. Managed under the Deer (Scotland) Act 1996.
+      Hidden kids (May–Jun) are covered in the card ethics.
+      Links: https://www.legislation.gov.uk/ukpga/1996/58/contents ; https://www.gbif.org/species/5220126
 
   - scientificName: Vulpes vulpes
     region: scotland
@@ -33,8 +64,13 @@ species:
 
   - scientificName: Meles meles
     region: scotland
-    tier: open
-
+    tier: protected
+    notes: >-
+      European badger. Badgers and their setts are protected under the Protection of Badgers Act 1992 (as amended).
+      Interfering with a sett, including by disturbing a badger in a sett, is an offence. Photography at a sett can
+      need a NatureScot licence. Cubs are underground about December–June. IUCN LC.
+      Links: https://www.nature.scot/professional-advice/protected-areas-and-species/licensing/species-licensing-z-guide/badgers-and-licensing ;
+      https://www.legislation.gov.uk/ukpga/1992/51 ; https://www.gbif.org/species/2433875
   - scientificName: Ardea cinerea
     region: scotland
     tier: open
@@ -49,11 +85,23 @@ species:
 
   - scientificName: Gavia immer
     region: scotland
-    tier: open
+    tier: protected
+    lockoutMonths: [5, 6, 7, 8]
+    notes: >-
+      Common loon / great northern diver. WCA 1981 Schedule 1 Part I ("Divers (all species)"). Mainly a winter visitor (Oct–Apr),
+      but rare breeding happens: RBBP lists it as an occasional breeder (hybrid pairs only), and a mixed pair with a black-throated diver raised young
+      in the Highlands in 2014, 2024 and 2025. A May–Aug lockout protects those rare attempts and costs little, because wintering birds have left by then. IUCN LC.
+      Links: https://www.legislation.gov.uk/ukpga/1981/69/schedule/1 ; https://rbbp.org.uk/list-of-species-currently-reported-on-by-rbbp/ ;
+      https://www.bto.org/learn/about-birds/birdfacts/great-northern-diver ; https://www.gbif.org/species/2481962
 
   - scientificName: Cygnus cygnus
     region: scotland
-    tier: open
+    tier: protected
+    lockoutMonths: [4, 5, 6, 7, 8]
+    notes: >-
+      Whooper swan. WCA 1981 Schedule 1 Part I. Mostly a winter visitor, with a very small Scottish breeding population.
+      Protected under the owner's decision. An Apr–Aug lockout protects the few breeding pairs. IUCN LC.
+      Links: https://www.legislation.gov.uk/ukpga/1981/69/schedule/1 ; https://www.gbif.org/species/2498347
 
   - scientificName: Anser anser
     region: scotland
@@ -78,29 +126,52 @@ species:
   - scientificName: Lutra lutra
     region: scotland
     tier: protected
-    notes: Eurasian otter — PRD §9.2 protected example
+    lockoutMonths: []
+    notes: >-
+      Eurasian otter. European protected species (Habitats Regs 1994, as amended in Scotland), and holts are protected even when empty.
+      IUCN Near Threatened, so the default rule would also give protected. Photography at or near a holt needs a NatureScot licence.
+      Links: https://www.nature.scot/professional-advice/protected-areas-and-species/protected-species/protected-species-z-guide/protected-species-otters ;
+      https://www.gbif.org/species/2433753 ; IUCN NT https://www.iucnredlist.org/search?query=Lutra%20lutra
 
   - scientificName: Lepus timidus
     region: scotland
     tier: protected
-    notes: Mountain hare — PRD §9.2 protected example
+    lockoutMonths: [3, 4, 5, 6, 7]
+    notes: >-
+      Mountain hare. Fully protected all year since 1 Mar 2021 (WCA Sch 5), and it is an offence to disturb one in its form or shelter.
+      Local declines prompted that protection. IUCN Least Concern globally. The proposed lockout covers the NatureScot breeding season.
+      Links: https://www.nature.scot/professional-advice/protected-areas-and-species/protected-species/protected-species-z-guide/protected-species-hares ;
+      https://www.nature.scot/doc/mountain-hare-licensing-guidance-applicants ; https://www.gbif.org/species/2436756
 
   - scientificName: Martes martes
     region: scotland
     tier: protected
-    notes: Pine marten — prefer higher tier when unsure
-
+    notes: >-
+      Pine marten. Fully protected under Schedule 5 of the Wildlife and Countryside Act 1981 (as amended).
+      It is an offence to damage, destroy or block a den, or to disturb a pine marten while it is using a den.
+      Photography at or near a den needs a NatureScot licence. IUCN LC.
+      Links: https://www.nature.scot/professional-advice/protected-areas-and-species/protected-species/protected-species-z-guide/protected-species-pine-martens ;
+      https://www.gbif.org/species/5218878
   - scientificName: Pandion haliaetus
     region: scotland
     tier: highly_protected
-    lockoutMonths: [3, 4, 5, 6, 7, 8]
-    notes: Osprey — PRD §9.2 highly_protected with breeding lockout (Schedule 1)
+    lockoutMonths: [3, 4, 5, 6, 7, 8, 9]
+    notes: >-
+      Osprey. Schedule 1 Part I (WCA 1981), and nest disturbance and photography need a NatureScot licence. Summer visitor (about late Mar–Sep),
+      so the Mar–Sep lockout covers its whole breeding stay and juveniles until they migrate. IUCN LC.
+      Links: https://www.legislation.gov.uk/ukpga/1981/69/schedule/1 ;
+      https://www.nature.scot/doc/guidance-licensing-disturbance-wild-birds-protected-under-wildlife-and-countryside-act-1981-and ;
+      https://www.gbif.org/species/2480726
 
   - scientificName: Haliaeetus albicilla
     region: scotland
     tier: highly_protected
     lockoutMonths: [1, 2, 3, 4, 5, 6, 7, 8]
-    notes: White-tailed eagle — PRD §9.2 highly_protected with breeding lockout (Schedule 1)
+    notes: >-
+      White-tailed eagle. Schedule 1 (nest disturbance), Schedule 1A (harassment an offence all year, Scotland) and
+      Schedule A1 (nests protected all year even when empty, Scotland). IUCN LC, but still a small reintroduced UK population.
+      Links: https://www.legislation.gov.uk/ukpga/1981/69/schedule/1A ; https://www.legislation.gov.uk/ukpga/1981/69/schedule/A1 ;
+      https://www.gbif.org/species/2480449
 
   - scientificName: Circus cyaneus
     region: scotland
@@ -117,21 +188,38 @@ species:
   - scientificName: Tetrao urogallus
     region: scotland
     tier: no_forecast
-    notes: Capercaillie — PRD §9.2 no_forecast example
+    notes: >-
+      Western capercaillie. Schedule 1 in Scotland since SSI 2001/337, and lek disturbance is an offence. About 532 birds (2021–22 survey, 52% down since 2015–16),
+      with risk rated serious. The national Lek It Be guidance asks people not to look for the bird or share its locations, and a large area label would still
+      draw people to its few strongholds, so no_forecast rather than highly_protected. IUCN LC globally, which doesn't reflect the Scottish status.
+      Links: https://www.legislation.gov.uk/ssi/2001/337/contents/made ; https://lekitbe.scot/how-you-can-help/responsible-access-in-capercaillie-areas/ ;
+      https://www.rspb.org.uk/helping-nature/what-we-do/influence-government-and-business/capercaillie-biodiversity-action-plan ;
+      https://www.nature.scot/doc/genetic-scorecard-indicator-western-capercaillie
 
   # —— Sindh ——
   - scientificName: Alcedo atthis
     region: sindh
     tier: open
+    notes: >-
+      Common kingfisher. Widespread, IUCN Least Concern, not named in the First Schedule of the Sindh Wildlife Act 2020,
+      but protected from hunting, capture and trade under s.21 (all wildlife). Open meets the default rule.
+      Links: https://www.pas.gov.pk/uploads/acts/Sindh%20Act%20No.XXIII%20of%202020.pdf ;
+      https://www.gbif.org/species/2475532 ; https://www.iucnredlist.org/search?query=Alcedo%20atthis
 
   - scientificName: Psittacula krameri
     region: sindh
     tier: open
 
-  - scientificName: Axis axis
+  - scientificName: Axis porcinus
     region: sindh
-    tier: open
-
+    tier: highly_protected
+    lockoutMonths: [4, 5, 6, 7]
+    notes: >-
+      Hog deer, replacing chital (Axis axis), which is not a native wild Sindh deer. Named on the First Schedule of the
+      Sindh Wildlife Act 2020. IUCN Endangered, with a fragmented riverine population in Pakistan, so highly_protected
+      (higher tier when unsure). An Apr–Jul lockout covers the main fawning season (typically April–May, sometimes later).
+      Links: https://www.pas.gov.pk/uploads/acts/Sindh%20Act%20No.XXIII%20of%202020.pdf ; https://www.iucnredlist.org/species/41784/22157664 ;
+      https://www.gbif.org/species/5220128
   - scientificName: Sus scrofa
     region: sindh
     tier: open
@@ -146,16 +234,25 @@ species:
 
   - scientificName: Phoenicopterus roseus
     region: sindh
-    tier: open
-
+    tier: protected
+    notes: >-
+      Greater flamingo. A protected animal under the First Schedule of the Sindh Wildlife Act 2020 (all flamingos).
+      Large flocks at a few wetlands flush as one, so protected rather than open. IUCN LC.
+      Links: https://www.pas.gov.pk/uploads/acts/Sindh%20Act%20No.XXIII%20of%202020.pdf ; https://www.gbif.org/species/4352332
   - scientificName: Pelecanus onocrotalus
     region: sindh
-    tier: open
-
+    tier: protected
+    notes: >-
+      Great white pelican. A protected animal under the First Schedule of the Sindh Wildlife Act 2020 (all pelicans).
+      Flocks need a long takeoff run and flush together, so protected rather than open. IUCN LC.
+      Links: https://www.pas.gov.pk/uploads/acts/Sindh%20Act%20No.XXIII%20of%202020.pdf ; https://www.gbif.org/species/2480350
   - scientificName: Grus grus
     region: sindh
-    tier: open
-
+    tier: protected
+    notes: >-
+      Common crane. A protected animal under the First Schedule of the Sindh Wildlife Act 2020 (all cranes).
+      Winter flocks are easily flushed, so protected rather than open. IUCN LC.
+      Links: https://www.pas.gov.pk/uploads/acts/Sindh%20Act%20No.XXIII%20of%202020.pdf ; https://www.gbif.org/species/2474950
   - scientificName: Bubulcus ibis
     region: sindh
     tier: open
@@ -170,20 +267,29 @@ species:
 
   - scientificName: Pavo cristatus
     region: sindh
-    tier: open
-
+    tier: protected
+    notes: >-
+      Indian peafowl. Named on the First Schedule of the Sindh Wildlife Act 2020 and treated as a Sindh flagship species.
+      Protected rather than open (higher tier when unsure). IUCN LC.
+      Links: https://www.pas.gov.pk/uploads/acts/Sindh%20Act%20No.XXIII%20of%202020.pdf ; https://www.gbif.org/species/9451184
   - scientificName: Tadorna ferruginea
     region: sindh
     tier: open
 
   - scientificName: Anastomus oscitans
     region: sindh
-    tier: open
-
+    tier: protected
+    notes: >-
+      Asian openbill. A protected animal under the First Schedule of the Sindh Wildlife Act 2020 (all storks).
+      Not a common Sindh species, so protected rather than open (higher tier when unsure). IUCN LC.
+      Links: https://www.pas.gov.pk/uploads/acts/Sindh%20Act%20No.XXIII%20of%202020.pdf ; https://www.gbif.org/species/5229410
   - scientificName: Circus aeruginosus
     region: sindh
-    tier: open
-
+    tier: protected
+    notes: >-
+      Western marsh harrier. A protected animal under the First Schedule of the Sindh Wildlife Act 2020 (all raptors, including harriers).
+      Protected rather than open. IUCN LC.
+      Links: https://www.pas.gov.pk/uploads/acts/Sindh%20Act%20No.XXIII%20of%202020.pdf ; https://www.gbif.org/species/2480482
   - scientificName: Lutrogale perspicillata
     region: sindh
     tier: protected
@@ -222,8 +328,10 @@ species:
     region: sindh
     tier: highly_protected
     lockoutMonths: [6, 7, 8, 9, 10, 11]
-    notes: Green turtle nesting lockout — PRD §9.2 / ARCHITECTURE §3.3 highly_protected
-
+    notes: >-
+      Green turtle. All marine turtles are protected animals under the First Schedule of the Sindh Wildlife Act 2020.
+      IUCN Endangered. Jun–Nov lockout covers the nesting season. Do not walk nesting strands or swim after turtles for photographs.
+      Links: https://www.pas.gov.pk/uploads/acts/Sindh%20Act%20No.XXIII%20of%202020.pdf ; https://www.gbif.org/species/2442225
   - scientificName: Haliaeetus leucoryphus
     region: sindh
     tier: highly_protected

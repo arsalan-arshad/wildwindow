@@ -1,44 +1,55 @@
 ---
+# slug: common-kingfisher (from filename) · region: scotland (from folder)
+# status: draft (derived: no reviewedBy/reviewedAt yet; do not add them as null, the Zod schema rejects null)
 scientificName: Alcedo atthis
 settings:
   perched:
-    shutter: '1/500'
-    aperture: 'f/5.6'
-    iso: '400'
-    focusMode: 'AF-S / single-point'
-    driveMode: 'Single'
+    shutter: '1/800–1/1600'
+    aperture: 'f/5.6–f/8'
+    iso: '400–1600'
+    focusMode: 'AF-S or AF-C, single point / animal-eye'
+    driveMode: 'Continuous low'
   flight:
-    shutter: '1/2000'
-    aperture: 'f/5.6'
-    iso: '800'
-    focusMode: 'AF-C / zone or animal-eye'
+    shutter: '1/3200–1/5000'
+    aperture: 'f/5.6–f/8'
+    iso: '1600–6400 (auto ISO)'
+    focusMode: 'AF-C, zone or animal-eye tracking'
     driveMode: 'Continuous high'
   lowLight:
-    shutter: '1/320'
-    aperture: 'f/4'
-    iso: '1600'
-    focusMode: 'AF-C / flexible spot'
-    driveMode: 'Continuous low'
+    shutter: '1/250–1/640 (perched only)'
+    aperture: 'wide open'
+    iso: '3200–6400'
+    focusMode: 'AF-S, single point'
+    driveMode: 'Continuous low, brace or use support'
 ethicsMd: |
-  Follow the Audubon Guide to Ethical Bird Photography (same principles for birds):
-  - No baiting or luring for photographs
-  - No playback of calls or song for photographs
-  - Keep your distance; if the animal changes behaviour, you are too close
-  - Leave nests, dens, haul-outs, leks and young alone
-  - Share locations only at the coarseness WildWindow allows (No-Pin Promise)
+  Follows the Audubon Guide to Ethical Bird Photography:
+  - Never approach, watch from close to, or photograph at a nest burrow. Nest banks are off limits.
+  - No baiting: no fish tanks, staged perches with food, or "feeding stations".
+  - No playback of calls. This is a Schedule 1 bird in Scotland.
+  - Stay on public paths and banks you have access to; do not wade or push through bankside vegetation.
+  - If the bird changes behaviour (alarm calls, repeated flushing, stops fishing, will not return to a perch), you are too close. Leave.
+  - Never share an exact perch or burrow. WildWindow shows areas only, never perches or banks (No-Pin Promise).
 legalMd: |
-  Scotland: follow the Wildlife and Countryside Act 1981 (as amended in Scotland) and the Scottish Outdoor Access Code. If this species is Schedule 1, photography at or near the nest needs a NatureScot licence — when unsure, assume a licence is required and keep well away from nests. Draft wording — confirm before launch (PRD E8).
+  Scotland: the kingfisher is listed on Schedule 1 of the Wildlife and Countryside Act 1981 (as amended in Scotland). It is an offence to intentionally or recklessly disturb it while it is building a nest or is in, on or near a nest with eggs or young, or to disturb its dependent young. Photography at or near a nest needs a NatureScot licence. Follow the Scottish Outdoor Access Code.
+  This is not legal advice. Draft wording, to be checked before launch (PRD E8).
 ---
 
 ## Fieldcraft
 
-Work quiet burns and reeded river bends at first light. Sit low on the bank and wait for a return perch rather than stalking. Watch for a turquoise flash above still water; pre-focus on a favoured perch if you can find one without flushing the bird.
+- Kingfishers hunt slow, clear, shallow water: quiet burns, slow river stretches, ponds and, in hard winters, sheltered coasts and estuaries.
+- Find the bird by its sharp, high whistle and a low blue streak over the water, then let it come to you. Sit still, low and drab against the bank and wait. Stalking a bird along the bank pushes it from perch to perch.
+- Light: low early-morning side light brings out the orange and blue. Shoot with the sun behind you and keep the background clean (distant water or shaded bank) so the bird stands out.
+- Autumn and winter suit this bird: young birds disperse, leaves are down, and you stay clear of the breeding season (roughly March to August). That fits a November challenge well.
+- Field hides: only on ground you have permission to use, never facing a nest bank, and only where your presence doesn't change how the bird feeds.
 
-Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **low light** (dawn, dusk or night). Starting points only — expose for the subject and respect local light.
+Scene keys: **perched**, **flight**, **low light**. These are starting points only. Expose for the bird.
 
 ## Sources
 
-- National Audubon Society — Guide to Ethical Bird Photography (no baiting, no playback, distance, leave nests alone)
-- WildWindow PRD E7 (field ethics) and E8 (regional legal notes)
-- Beta species entry: `Alcedo atthis` / scotland (`data/beta-species.yaml`)
-- Status: **draft** — needs Arsalan + expert photographer review before `reviewed` (T8.2)
+- National Audubon Society — Guide to Ethical Bird Photography: https://www.audubon.org/photography/awards/audubons-guide-ethical-bird-photography-and-videography
+- Wildlife and Countryside Act 1981, Schedule 1 Part I (Kingfisher, _Alcedo atthis_): https://www.legislation.gov.uk/ukpga/1981/69/schedule/1
+- NatureScot — licensing disturbance of wild birds (Schedule 1): https://www.nature.scot/doc/guidance-licensing-disturbance-wild-birds-protected-under-wildlife-and-countryside-act-1981-and
+- Scottish Outdoor Access Code: https://www.outdooraccess-scotland.scot/
+- RSPB — Kingfisher species page: https://www.rspb.org.uk/birds-and-wildlife/kingfisher
+- IUCN Red List: _Alcedo atthis_, Least Concern (via GBIF taxon 2475532)
+- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)

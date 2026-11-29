@@ -1,44 +1,55 @@
 ---
+# slug: roe-deer · region: scotland · status: draft (derived; no review stamps yet)
 scientificName: Capreolus capreolus
 settings:
   perched:
-    shutter: '1/250'
-    aperture: 'f/4'
-    iso: '800'
-    focusMode: 'AF-S / single-point'
-    driveMode: 'Single'
+    note: 'Standing or browsing at a woodland edge'
+    shutter: '1/500–1/1000'
+    aperture: 'f/4–f/6.3'
+    iso: '800–3200'
+    focusMode: 'AF-C, animal-eye'
+    driveMode: 'Continuous low'
   flight:
-    shutter: '1/1000'
-    aperture: 'f/4'
-    iso: '1600'
-    focusMode: 'AF-C / animal-eye or zone'
+    note: 'Running or bounding'
+    shutter: '1/2000–1/3200'
+    aperture: 'f/5.6'
+    iso: '1600–6400 (auto ISO)'
+    focusMode: 'AF-C, zone / tracking'
     driveMode: 'Continuous high'
   lowLight:
-    shutter: '1/125'
-    aperture: 'f/2.8'
-    iso: '6400'
-    focusMode: 'AF-C / flexible spot'
-    driveMode: 'Continuous low'
+    shutter: '1/200–1/400'
+    aperture: 'wide open'
+    iso: '3200–12800'
+    focusMode: 'AF-S, single point'
+    driveMode: 'Continuous low, use support'
 ethicsMd: |
-  Follow the Audubon Guide to Ethical Bird Photography (same principles for mammals and other wildlife):
-  - No baiting or luring for photographs
-  - No playback of calls or song for photographs
-  - Keep your distance; if the animal changes behaviour, you are too close
-  - Leave nests, dens, haul-outs, leks and young alone
-  - Share locations only at the coarseness WildWindow allows (No-Pin Promise)
+  Same principles as the Audubon Guide to Ethical Bird Photography, applied to mammals:
+  - Kids are born roughly May to June. Does leave them hidden and alone for hours, and a lone kid is not abandoned. Never approach, touch or move it, and keep dogs on a lead.
+  - Rut (roughly mid-July to August): bucks chase does and can be distracted. Keep your distance, and never use calls or playback to draw a buck in.
+  - No baiting or feeding.
+  - Stay on paths and field edges, and respect crops and livestock.
+  - If a roe barks, stamps or flags its white rump and runs, you've been noticed. Back off and let it settle.
+  - WildWindow shows areas only (No-Pin Promise).
 legalMd: |
-  Scotland: follow the Wildlife and Countryside Act 1981 (as amended in Scotland) and the Scottish Outdoor Access Code. If this species is Schedule 1, photography at or near the nest needs a NatureScot licence — when unsure, assume a licence is required and keep well away from nests. Draft wording — confirm before launch (PRD E8).
+  Scotland: roe deer are not specially protected for watching or photography. Deer management and shooting are regulated by the Deer (Scotland) Act 1996. Follow the Scottish Outdoor Access Code, including keeping dogs under close control near young animals and avoiding fields with crops or livestock. NatureScot is the deer regulator in Scotland. Animal welfare law protects wild animals from unnecessary suffering.
+  This is not legal advice. Draft wording, to be checked before launch (PRD E8).
 ---
 
 ## Fieldcraft
 
-Woodland edges and field margins in soft light. Roe deer freeze then bolt; a patient wait from a field boundary beats stalking through cover. Avoid following animals into thickets.
+- Roe are most active at dawn and dusk along woodland edges, field margins and young plantations. They are widespread, so look close to home first.
+- Move slowly with the wind in your face and pause often. Roe notice movement and outlines more than colour, so break up your shape against trees.
+- Low warm light at the field edge, with a soft background of crop or woodland, gives the classic shot. Lift your ISO rather than dropping the shutter below about 1/250.
+- Sitting still at a field edge you have access to often works better than walking.
+- Winter coats are grey-brown and summer coats are foxy red, so choose backgrounds to suit.
 
-Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **low light** (dawn, dusk or night). Starting points only — expose for the subject and respect local light.
+Scene keys: **perched** (standing), **flight** (running), **low light**. These are starting points only.
 
 ## Sources
 
-- National Audubon Society — Guide to Ethical Bird Photography (no baiting, no playback, distance, leave nests alone)
-- WildWindow PRD E7 (field ethics) and E8 (regional legal notes)
-- Beta species entry: `Capreolus capreolus` / scotland (`data/beta-species.yaml`)
-- Status: **draft** — needs Arsalan + expert photographer review before `reviewed` (T8.2)
+- National Audubon Society — Guide to Ethical Bird Photography (principles applied to mammals): https://www.audubon.org/photography/awards/audubons-guide-ethical-bird-photography-and-videography
+- Deer (Scotland) Act 1996: https://www.legislation.gov.uk/ukpga/1996/58/contents
+- Scottish Outdoor Access Code: https://www.outdooraccess-scotland.scot/
+- NatureScot — Deer: https://www.nature.scot/plants-animals-and-fungi/mammals/land-mammals/deer
+- IUCN Red List: _Capreolus capreolus_, Least Concern (via GBIF taxon 5220126)
+- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)

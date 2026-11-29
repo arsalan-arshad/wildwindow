@@ -20,25 +20,28 @@ settings:
     focusMode: 'AF-C / flexible spot'
     driveMode: 'Continuous low'
 ethicsMd: |
-  Follow the Audubon Guide to Ethical Bird Photography (same principles for mammals and other wildlife):
-  - No baiting or luring for photographs
-  - No playback of calls or song for photographs
-  - Keep your distance; if the animal changes behaviour, you are too close
-  - Leave nests, dens, haul-outs, leks and young alone
-  - Share locations only at the coarseness WildWindow allows (No-Pin Promise)
+  Same principles as the Audubon Guide to Ethical Bird Photography, applied to mammals:
+  - No baiting, feeding or luring for photographs, and no playback of calls.
+  - Do not wait at sett entrances, sit on sett mounds, dig, or shine lights into holes.
+  - Keep your distance; if a badger changes course or starts watching you, you are too close. Leave.
+  - Leave setts and young alone, especially from about December to June when cubs are underground.
+  - Never share the location of a sett. WildWindow shows only coarse areas (No-Pin Promise).
 legalMd: |
-  Scotland: follow the Wildlife and Countryside Act 1981 (as amended in Scotland) and the Scottish Outdoor Access Code. If this species is Schedule 1, photography at or near the nest needs a NatureScot licence — when unsure, assume a licence is required and keep well away from nests. Draft wording — confirm before launch (PRD E8).
+  Scotland: badgers and their setts are protected under the Protection of Badgers Act 1992 (as amended). It is an offence to wilfully kill, injure or take a badger, or to interfere with a sett, including by disturbing a badger in a sett. Photographing or waiting at a sett can be an offence if it causes disturbance. A NatureScot licence is needed for work that would otherwise break this law. Follow the Scottish Outdoor Access Code.
+  This is not legal advice. Draft wording, to be checked before launch (PRD E8).
 ---
 
 ## Fieldcraft
 
-Sett entrances at last light only from a safe, distant vantage. Do not sit on or near sett mounds, dig, or use lights that point into holes. If a badger changes course, you are too close — pull back.
+Photograph badgers only when they are already in the open and well away from a sett, using a long lens from a distant path or vantage. Do not wait at sett entrances, sit on sett mounds, dig, or shine lights into holes. If a badger changes course, you are too close — leave.
 
-Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **low light** (dawn, dusk or night). Starting points only — expose for the subject and respect local light.
+Scene keys: **perched** (still / portrait), **flight** (moving), **low light** (dusk and night). These are starting points only.
 
 ## Sources
 
-- National Audubon Society — Guide to Ethical Bird Photography (no baiting, no playback, distance, leave nests alone)
-- WildWindow PRD E7 (field ethics) and E8 (regional legal notes)
-- Beta species entry: `Meles meles` / scotland (`data/beta-species.yaml`)
-- Status: **draft** — needs Arsalan + expert photographer review before `reviewed` (T8.2)
+- National Audubon Society — Guide to Ethical Bird Photography (principles applied to other wildlife): https://www.audubon.org/photography/awards/audubons-guide-ethical-bird-photography-and-videography
+- Protection of Badgers Act 1992: https://www.legislation.gov.uk/ukpga/1992/51
+- NatureScot — Badgers and licensing: https://www.nature.scot/professional-advice/protected-areas-and-species/licensing/species-licensing-z-guide/badgers-and-licensing
+- NatureScot — Licensing: wildlife photography in Scotland: https://www.nature.scot/guidance-licensing-wildlife-photography-scotland
+- IUCN Red List: _Meles meles_, Least Concern (via GBIF taxon 2433875)
+- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)

@@ -27,19 +27,20 @@ ethicsMd: |
   - Leave nests, dens, haul-outs, leks and young alone
   - Share locations only at the coarseness WildWindow allows (No-Pin Promise)
 legalMd: |
-  Sindh: follow provincial wildlife protection rules and protected-area permit requirements. Do not enter restricted reserves or nesting beaches without the required permit. Draft wording — get exact legal references checked before launch (PRD E8).
+  Sindh: all marine turtles are protected animals under the First Schedule of the Sindh Wildlife Protection, Preservation, Conservation and Management Act 2020. Hunting, killing, capture, nest disturbance and trade are not allowed. Nesting beaches may only be visited with the required permission, and the app's forecast is switched off in the nesting months (June–November).
+  This is not legal advice. Draft wording, to be checked before launch (PRD E8).
 ---
 
 ## Fieldcraft
 
-Nesting beaches are highly sensitive. Do not walk nesting strands at night for photographs without authorised guidance; lights and footprints harm hatchlings. Prefer daytime in-water or distant coastal context only where legal and guided.
+Nesting beaches are highly sensitive. Do not walk nesting strands at night for photographs unless you are on an authorised, guided visit; lights and footprints harm hatchlings. Do not touch turtles, surround them, or swim after them. If you see a turtle from a legal public viewpoint or a permitted boat, keep your distance and leave.
 
-Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **low light** (dawn, dusk or night). Starting points only — expose for the subject and respect local light.
+Scene keys: **perched** (at the surface or on a beach, only where legal), **flight** (swimming), **low light**. These are starting points only.
 
 ## Sources
 
-- National Audubon Society — Guide to Ethical Bird Photography (no baiting, no playback, distance, leave nests alone)
-- WildWindow PRD E7 (field ethics) and E8 (regional legal notes)
-- Beta species entry: `Chelonia mydas` / sindh (`data/beta-species.yaml`)
-- Sindh provincial wildlife protection / protected-area permit rules (wording pending legal review)
-- Status: **draft** — needs Arsalan + expert photographer review before `reviewed` (T8.2)
+- National Audubon Society — Guide to Ethical Bird Photography (principles applied to other wildlife): https://www.audubon.org/photography/awards/audubons-guide-ethical-bird-photography-and-videography
+- Sindh Wildlife Protection, Preservation, Conservation and Management Act 2020 (Sindh Act No. XXIII of 2020), First Schedule: https://www.pas.gov.pk/uploads/acts/Sindh%20Act%20No.XXIII%20of%202020.pdf
+- Sindh Wildlife Department: https://wildlife.sindh.gov.pk/
+- IUCN Red List: _Chelonia mydas_, Endangered (via GBIF taxon 2442225)
+- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)

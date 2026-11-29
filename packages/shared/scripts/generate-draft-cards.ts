@@ -269,11 +269,11 @@ const FIELDCRAFT: Record<string, { scotland?: string; sindh?: string; both?: str
   },
   'Chelonia mydas': {
     sindh:
-      'Nesting beaches are highly sensitive. Do not walk nesting strands at night for photographs without authorised guidance; lights and footprints harm hatchlings. Prefer daytime in-water or distant coastal context only where legal and guided.',
+      'Nesting beaches are highly sensitive. Do not walk nesting strands at night for photographs unless you are on an authorised, guided visit; lights and footprints harm hatchlings. Do not touch turtles, surround them, or swim after them. If you see a turtle from a legal public viewpoint or a permitted boat, keep your distance and leave.',
   },
-  'Axis axis': {
+  'Axis porcinus': {
     sindh:
-      'Forest edges and clearings at dawn. Chital are alert — use cover and a long lens rather than walking straight in. Keep distance from fawns and never drive herds for a stampede shot.',
+      'Riverine grassland and tall grass along large plains rivers, at first and last light. Hog deer are shy and endangered — use a long lens from a track or vehicle already in use, and never chase or drive animals. Keep well away from fawns. Do not name or share exact river bends or bedding sites.',
   },
   'Sus scrofa': {
     sindh:

@@ -27,7 +27,8 @@ ethicsMd: |
   - Leave nests, dens, haul-outs, leks and young alone
   - Share locations only at the coarseness WildWindow allows (No-Pin Promise)
 legalMd: |
-  Sindh: follow provincial wildlife protection rules and protected-area permit requirements. Do not enter restricted reserves or nesting beaches without the required permit. Draft wording — get exact legal references checked before launch (PRD E8).
+  Sindh: under the Sindh Wildlife Protection, Preservation, Conservation and Management Act 2020, this species is a protected animal on the First Schedule (all pelicans). Hunting, killing, capture and trade are not allowed. Entering a notified protected area (national park, wildlife sanctuary or game reserve) needs a Sindh Wildlife Department permit.
+  This is not legal advice. Draft wording, to be checked before launch (PRD E8).
 ---
 
 ## Fieldcraft
@@ -38,8 +39,8 @@ Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **lo
 
 ## Sources
 
-- National Audubon Society — Guide to Ethical Bird Photography (no baiting, no playback, distance, leave nests alone)
-- WildWindow PRD E7 (field ethics) and E8 (regional legal notes)
-- Beta species entry: `Pelecanus onocrotalus` / sindh (`data/beta-species.yaml`)
-- Sindh provincial wildlife protection / protected-area permit rules (wording pending legal review)
-- Status: **draft** — needs Arsalan + expert photographer review before `reviewed` (T8.2)
+- National Audubon Society — Guide to Ethical Bird Photography: https://www.audubon.org/photography/awards/audubons-guide-ethical-bird-photography-and-videography
+- Sindh Wildlife Protection, Preservation, Conservation and Management Act 2020 (Sindh Act No. XXIII of 2020), First Schedule: https://www.pas.gov.pk/uploads/acts/Sindh%20Act%20No.XXIII%20of%202020.pdf
+- Sindh Wildlife Department: https://wildlife.sindh.gov.pk/
+- IUCN Red List: _Pelecanus onocrotalus_, Least Concern (via GBIF taxon 2480350)
+- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)

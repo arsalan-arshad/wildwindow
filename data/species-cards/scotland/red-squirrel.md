@@ -1,44 +1,54 @@
 ---
+# slug: red-squirrel · region: scotland · status: draft (derived; no review stamps yet)
 scientificName: Sciurus vulgaris
 settings:
   perched:
-    shutter: '1/250'
-    aperture: 'f/4'
-    iso: '800'
-    focusMode: 'AF-S / single-point'
-    driveMode: 'Single'
+    shutter: '1/500–1/1000'
+    aperture: 'f/4–f/6.3'
+    iso: '800–3200 (woodland shade)'
+    focusMode: 'AF-C, animal-eye'
+    driveMode: 'Continuous low'
   flight:
-    shutter: '1/1000'
-    aperture: 'f/4'
-    iso: '1600'
-    focusMode: 'AF-C / animal-eye or zone'
+    note: 'Running or leaping between branches'
+    shutter: '1/2000–1/3200'
+    aperture: 'f/5.6'
+    iso: '1600–6400 (auto ISO)'
+    focusMode: 'AF-C, zone / tracking'
     driveMode: 'Continuous high'
   lowLight:
-    shutter: '1/200'
-    aperture: 'f/2.8'
-    iso: '3200'
-    focusMode: 'AF-C / flexible spot'
-    driveMode: 'Continuous low'
+    shutter: '1/200–1/400'
+    aperture: 'wide open'
+    iso: '3200–6400'
+    focusMode: 'AF-S, single point on the eye'
+    driveMode: 'Continuous low, use support'
 ethicsMd: |
-  Follow the Audubon Guide to Ethical Bird Photography (same principles for mammals and other wildlife):
-  - No baiting or luring for photographs
-  - No playback of calls or song for photographs
-  - Keep your distance; if the animal changes behaviour, you are too close
-  - Leave nests, dens, haul-outs, leks and young alone
-  - Share locations only at the coarseness WildWindow allows (No-Pin Promise)
+  Same principles as the Audubon Guide to Ethical Bird Photography, applied to mammals:
+  - Never disturb a drey (nest) or the trees around it. Dreys are legally protected, and the breeding season runs roughly February to September.
+  - No baiting for photographs on wild land. Only photograph at established public feeders run by a reserve, landowner or hide operator, and follow their rules.
+  - No playback of calls to draw squirrels in.
+  - Stay on paths and don't break or move branches to clear a shot.
+  - If a squirrel alarm-calls, freezes or keeps fleeing, back off.
+  - Never share exact feeders or drey trees. WildWindow shows areas only (No-Pin Promise).
 legalMd: |
-  Scotland: follow the Wildlife and Countryside Act 1981 (as amended in Scotland) and the Scottish Outdoor Access Code. If this species is Schedule 1, photography at or near the nest needs a NatureScot licence — when unsure, assume a licence is required and keep well away from nests. Draft wording — confirm before launch (PRD E8).
+  Scotland: red squirrels and their dreys are protected under Schedules 5 and 6 of the Wildlife and Countryside Act 1981 (as amended by the Nature Conservation (Scotland) Act 2004). It is an offence to intentionally or recklessly kill, injure or take a red squirrel, to damage, destroy or block access to a drey, or to disturb a squirrel while it is using a drey. This protection does not cover places where squirrels only feed. Follow the Scottish Outdoor Access Code.
+  This is not legal advice. Draft wording, to be checked before launch (PRD E8).
 ---
 
 ## Fieldcraft
 
-Scan Scots pine and mixed woodland edges after sunrise when squirrels forage. Move slowly; use a long lens from a trail rather than chasing through understorey. Soft overcast helps fur detail without harsh contrast.
+- Look in mature conifer and mixed woodland. Listen for nibbled cones falling and look for stripped cones on stumps.
+- Squirrels are most active from soon after sunrise through the morning. Autumn, when they cache food, and snowy winter days are the best times.
+- Sit still with your back to a tree and let them get used to you. They come closer when you stop moving.
+- Woodland is dark, so lift your ISO rather than letting the shutter drop. Find gaps where side light reaches a branch, and use the dark forest behind for a clean background.
+- Get low for eye-level frames on the ground. Don't trample the woodland floor or leave paths to get the angle.
 
-Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **low light** (dawn, dusk or night). Starting points only — expose for the subject and respect local light.
+Scene keys: **perched**, **flight** (leaping / running), **low light**. These are starting points only.
 
 ## Sources
 
-- National Audubon Society — Guide to Ethical Bird Photography (no baiting, no playback, distance, leave nests alone)
-- WildWindow PRD E7 (field ethics) and E8 (regional legal notes)
-- Beta species entry: `Sciurus vulgaris` / scotland (`data/beta-species.yaml`)
-- Status: **draft** — needs Arsalan + expert photographer review before `reviewed` (T8.2)
+- National Audubon Society — Guide to Ethical Bird Photography (principles applied to mammals): https://www.audubon.org/photography/awards/audubons-guide-ethical-bird-photography-and-videography
+- NatureScot — Protected species: red squirrels: https://www.nature.scot/professional-advice/protected-areas-and-species/protected-species/protected-species-z-guide/protected-species-red-squirrels
+- NatureScot — Standing advice: red squirrels (breeding season Feb–Sep): https://www.nature.scot/doc/standing-advice-planning-consultations-red-squirrels
+- Wildlife and Countryside Act 1981, Schedule 5: https://www.legislation.gov.uk/ukpga/1981/69/schedule/5
+- IUCN Red List: _Sciurus vulgaris_, Least Concern (via GBIF taxon 8211070)
+- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)

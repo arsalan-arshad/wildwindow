@@ -27,7 +27,8 @@ ethicsMd: |
   - Leave nests, dens, haul-outs, leks and young alone
   - Share locations only at the coarseness WildWindow allows (No-Pin Promise)
 legalMd: |
-  Scotland: follow the Wildlife and Countryside Act 1981 (as amended in Scotland) and the Scottish Outdoor Access Code. If this species is Schedule 1, photography at or near the nest needs a NatureScot licence — when unsure, assume a licence is required and keep well away from nests. Draft wording — confirm before launch (PRD E8).
+  Scotland: all wild birds, their nests, eggs and dependent young are protected under the Wildlife and Countryside Act 1981 (as amended in Scotland). This species is not on Schedule 1, so photography at or near a nest does not need a NatureScot Schedule 1 licence, but it is still an offence to take or destroy a nest in use or to take or destroy eggs, and you must not intentionally or recklessly kill or injure a wild bird. Keep well away from nests and colonies. Follow the Scottish Outdoor Access Code.
+  This is not legal advice. Draft wording, to be checked before launch (PRD E8).
 ---
 
 ## Fieldcraft
@@ -38,7 +39,8 @@ Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **lo
 
 ## Sources
 
-- National Audubon Society — Guide to Ethical Bird Photography (no baiting, no playback, distance, leave nests alone)
-- WildWindow PRD E7 (field ethics) and E8 (regional legal notes)
-- Beta species entry: `Buteo buteo` / scotland (`data/beta-species.yaml`)
-- Status: **draft** — needs Arsalan + expert photographer review before `reviewed` (T8.2)
+- National Audubon Society — Guide to Ethical Bird Photography: https://www.audubon.org/photography/awards/audubons-guide-ethical-bird-photography-and-videography
+- Wildlife and Countryside Act 1981: https://www.legislation.gov.uk/ukpga/1981/69
+- NatureScot — Licensing: wildlife photography in Scotland: https://www.nature.scot/guidance-licensing-wildlife-photography-scotland
+- IUCN Red List: _Buteo buteo_, Least Concern (via GBIF taxon 2480537)
+- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
