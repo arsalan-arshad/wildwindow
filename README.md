@@ -1,5 +1,8 @@
 # WildWindow (working name)
 
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](./LICENSE)
+[![geoprivacy: MIT](https://img.shields.io/badge/geoprivacy-MIT-yellow.svg)](./packages/geoprivacy/LICENSE)
+
 <p align="center">
   <img src="assets/brand/logo-horizontal.svg" alt="WildWindow" width="520" />
 </p>
@@ -132,6 +135,12 @@ See [`assets/README.md`](assets/README.md) for sizes and replacement notes. Do n
 | [CURSOR_PROMPT.md](CURSOR_PROMPT.md)         | Copy-paste prompts to start and continue work with a Cursor agent                          |
 
 Start with `CURSOR_PROMPT.md`.
+
+## License
+
+This monorepo is licensed under the **GNU Affero General Public License v3.0** ([AGPL-3.0](./LICENSE)).
+
+**Exception:** [`packages/geoprivacy`](./packages/geoprivacy) (`@wildwindow/geoprivacy`) remains separately licensed under the **MIT License** — see [`packages/geoprivacy/LICENSE`](./packages/geoprivacy/LICENSE). Do not relicense that package under GPL/AGPL.
 
 ## Portfolio
 
