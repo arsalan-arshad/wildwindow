@@ -20,6 +20,7 @@ Check open **P0** issues first (§7). A privacy or location-leak issue is always
 - Growth loop: the monthly **"Same Species, Different Countries"** challenge with shareable cards.
 - Beta regions: **Scotland** and **Sindh**. Later: Pro ($4.99/month, $39.99/year) and a creator field-guides marketplace.
 - Founder: Arsalan, a solo engineer. Keep solutions simple, typed and well tested.
+- **Licence:** the monorepo is **AGPL-3.0** (root `LICENSE`, root `package.json`). **Exception:** `packages/geoprivacy` remains **MIT** (its own `LICENSE` / `"license": "MIT"`). Never put GPL/AGPL terms inside `packages/geoprivacy`.
 
 ## 2. Repo structure
 
@@ -94,7 +95,7 @@ SENTRY_DSN, POSTHOG_KEY, POSTHOG_HOST
 - **Errors:** typed error classes. API errors use `{ code, message }` with stable `code` strings (for example `WATCHLIST_LIMIT`).
 - **Time:** store UTC and show it in the region's time zone (`Europe/London`, `Asia/Karachi`). Use `Intl` and avoid heavy date libraries.
 - **Commits:** Conventional Commits (`feat(api): forecast endpoint (T5.6)`). Put the task ID in the commit or PR title.
-- **Dependencies:** prefer well-maintained libraries with permissive licences (MIT, BSD, Apache-2.0). Explain any new runtime dependency in the PR. No GPL code in `packages/geoprivacy`.
+- **Dependencies:** prefer well-maintained libraries with permissive licences (MIT, BSD, Apache-2.0) where practical; the app monorepo itself is AGPL-3.0. Explain any new runtime dependency in the PR. No GPL/AGPL code in `packages/geoprivacy` (that package must stay MIT-clean).
 - **Docs:** if you change behaviour described in `docs/*`, update the doc in the same PR.
 
 ## 5. Non-negotiable rules

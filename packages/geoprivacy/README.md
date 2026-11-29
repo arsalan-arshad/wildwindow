@@ -112,4 +112,6 @@ Property tests (`fast-check`) cover snapping, merge invariants, and `assertPubli
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+**MIT** — see [LICENSE](./LICENSE).
+
+This package stays MIT even though the WildWindow monorepo is otherwise [AGPL-3.0](../../LICENSE). Do not add GPL/AGPL terms inside `packages/geoprivacy`.
