@@ -46,8 +46,16 @@ describe('Railway worker image (bundled CLI, no nested workspace resolve)', () =
     expect(purge).toMatch(/purge-deleted/);
     expect(ingest).toMatch(/cronSchedule/);
     expect(ingest).toMatch(/ingest:pipeline --region all/);
+    expect(ingest).toMatch(/WW_DOWNLOAD_DIR/);
     expect(purge).toMatch(/restartPolicyType\s*=\s*"NEVER"/);
     expect(ingest).toMatch(/restartPolicyType\s*=\s*"NEVER"/);
+  });
+
+  it('RAILWAY.md documents ephemeral downloads path and WW_DOWNLOAD_DIR', () => {
+    const doc = readFileSync(resolve(repoRoot, 'docs/RAILWAY.md'), 'utf8');
+    expect(doc).toMatch(/WW_DOWNLOAD_DIR/);
+    expect(doc).toMatch(/\/app\/data\/downloads/);
+    expect(doc).toMatch(/[Ee]phemeral/);
   });
 
   it('Dockerfile runner ships bundled dist + root node_modules + worker commander', () => {
@@ -68,6 +76,15 @@ describe('Railway worker image (bundled CLI, no nested workspace resolve)', () =
     expect(runnerCode).not.toMatch(/packages\/db\/dist/);
     expect(runnerCode).not.toMatch(/packages\/geoprivacy/);
     expect(runnerCode).not.toMatch(/packages\/shared\/dist/);
+    // Non-root must own data/downloads before USER ww (Railway EACCES on mkdir).
+    expect(runnerCode).toMatch(/mkdir\s+-p\s+data\/downloads/);
+    expect(runnerCode).toMatch(/chown\s+-R\s+ww:ww\s+data/);
+    const mkdirIdx = runnerCode.indexOf('mkdir -p data/downloads');
+    const chownIdx = runnerCode.indexOf('chown -R ww:ww data');
+    const userIdx = runnerCode.indexOf('USER ww');
+    expect(mkdirIdx).toBeGreaterThan(-1);
+    expect(chownIdx).toBeGreaterThan(mkdirIdx);
+    expect(userIdx).toBeGreaterThan(chownIdx);
     expect(runnerCode).toMatch(/USER ww/);
     expect(runnerCode).toMatch(/CMD\s*\[\s*"hello"\s*\]/);
   });

@@ -589,6 +589,7 @@ Status legend: `- [ ]` todo · `- [x]` done · `- [~]` in progress (add a note) 
   - Do (Railway / live): document + ship in-repo cron service configs for daily `purge-deleted` and monthly GBIF `ingest:pipeline`; keep **Cloudflare R2** as object storage (`STORAGE_DRIVER=r2`); logbook encryption stays `LOGBOOK_ENC_KEY` (AES) — not AWS KMS.
   - Acceptance test: worker Vitest covers `RAILWAY_WORKER_CRON` ↔ `infra/railway/worker-{purge,ingest}.toml`, `ingest:pipeline` dry-run / `GBIF_ENABLED` gate / mocked request→fetch→load→aggregate→score:refs; docs click-path in `docs/RAILWAY.md`.
   - Done: 2026-11-28 — `ingest:pipeline` CLI; `infra/railway/worker-purge.toml` (`0 4 * * *`) + `worker-ingest.toml` (`0 5 1 * *`); R2 already live. **Arsalan:** create the two cron services in the Railway dashboard (no agent cloud resources).
+  - Follow-up: 2026-11-29 — worker image pre-creates `/app/data/downloads` (+ `chown ww`) so non-root `ingest:pipeline` no longer hits `EACCES` mkdir; optional `WW_DOWNLOAD_DIR` override; docs note ephemeral disk (WPO-113).
   - Optional AWS cutover tracked as **T9.3b** (not required while Railway is production).
 
 - [!] **T9.3b Infra: AWS worker schedule and storage** 🧑

@@ -6,6 +6,7 @@
 # Root Directory: / (monorepo root)
 # Required Variables: NODE_ENV, DATABASE_URL_WORKER, GBIF_ENABLED=true,
 # GBIF_USER, GBIF_PASSWORD, GBIF_EMAIL, OBSERVER_HASH_SALT.
+# Optional: WW_DOWNLOAD_DIR (override GBIF zip dir; default /app/data/downloads).
 # Do NOT enable this cron until credentials are set and a dry-run looks right:
 #   railway run --service worker-ingest -- node dist/cli.js ingest:pipeline --region all --dry-run
 # See docs/RAILWAY.md § Scheduled worker jobs.
