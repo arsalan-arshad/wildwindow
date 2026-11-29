@@ -14,10 +14,13 @@ const server = setupServer();
 const BEFORE = {
   taxonId: '2433409',
   regionSlug: 'scotland' as const,
+  scientificName: 'Lutra lutra',
   tier: 'protected' as const,
   lockoutMonths: [3, 4],
   reviewer: 'Reviewer',
   reviewedAt: '2026-01-01T00:00:00.000Z',
+  reviewStatus: 'approved' as const,
+  reviewComment: null,
 };
 
 const AFTER = {
@@ -52,6 +55,7 @@ describe('TierLockoutEditor (T7.6 acceptance)', () => {
           ok: true,
           role: 'admin',
           userId: '11111111-1111-4111-8111-111111111111',
+          reviewerRegion: null,
         }),
       ),
       http.get('http://api.test/v1/admin/taxon-region/2433409/scotland', () =>

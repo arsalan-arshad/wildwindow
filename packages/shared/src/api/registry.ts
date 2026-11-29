@@ -11,7 +11,10 @@ import {
   AdminSpeciesQuerySchema,
   AdminSpeciesResponseSchema,
   AdminTaxonRegionPatchSchema,
+  AdminTaxonRegionReviewPatchSchema,
   AdminTaxonRegionSchema,
+  AdminTaxonRegionsQuerySchema,
+  AdminTaxonRegionsResponseSchema,
 } from './admin.js';
 import { AreaResponseSchema } from './areas.js';
 import { AttributionsResponseSchema } from './attributions.js';
@@ -127,7 +130,10 @@ export const PUBLIC_API_SCHEMAS: readonly ZodTypeAny[] = [
   AdminSpeciesCardPatchSchema,
   AdminSpeciesResponseSchema,
   AdminTaxonRegionPatchSchema,
+  AdminTaxonRegionReviewPatchSchema,
   AdminTaxonRegionSchema,
+  AdminTaxonRegionsQuerySchema,
+  AdminTaxonRegionsResponseSchema,
   AdminChallengeEntriesQuerySchema,
   AdminChallengeEntrySchema,
   AdminChallengeEntriesResponseSchema,

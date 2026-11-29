@@ -559,7 +559,8 @@ Status legend: `- [ ]` todo · `- [x]` done · `- [~]` in progress (add a note) 
   - Acceptance test: the report is generated for both regions.
   - 🧑 Reviewers sign off; the result goes into `sensitive-species.yaml` (`reviewer`, `reviewed_at`).
   - Agent progress: 2026-11-26 — `pnpm data:sensitivity-review` builds packs from beta + sensitive YAML; reports at `reports/sensitivity-review-scotland.md` and `reports/sensitivity-review-sindh.md` (tier, lockout months, reason, GBIF/IUCN/NatureScot links, sign-off checklist). Shared Vitest coverage.
-  - Blocked: needs Arsalan – conservation reviewers sign off each region’s pack into `data/sensitive-species.yaml` (`reviewer`, `reviewedAt`) before public launch (PRD E6).
+  - Agent progress: 2026-11-29 — limited `reviewer` role (region-scoped) for `/admin` tiers sign-off; `pnpm worker make-reviewer <email> --region <slug>` / `revoke-reviewer`; `pnpm data:sensitivity-export` writes approved DB sign-offs back to `data/sensitive-species.yaml`.
+  - Blocked: needs Arsalan – grant reviewer accounts and have conservation reviewers sign off each region’s pack (`reviewer`, `reviewedAt`) before public launch (PRD E6).
 
 - [x] **T8.4 Seed Kingfisher Month**
   - Depends on: T5.12

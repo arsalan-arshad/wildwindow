@@ -13,8 +13,17 @@ describe('admin API schemas (T5.13)', () => {
       ok: true,
       role: 'admin',
       userId: '11111111-1111-4111-8111-111111111111',
+      reviewerRegion: null,
     });
     expect(ok.success).toBe(true);
+
+    const reviewer = AdminSessionSchema.safeParse({
+      ok: true,
+      role: 'reviewer',
+      userId: '11111111-1111-4111-8111-111111111111',
+      reviewerRegion: 'scotland',
+    });
+    expect(reviewer.success).toBe(true);
 
     expect(AdminSessionSchema.safeParse({ ok: true, role: 'user', userId: 'x' }).success).toBe(
       false,

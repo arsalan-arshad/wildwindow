@@ -32,7 +32,10 @@ export const users = appSchema.table(
     displayName: text('display_name'),
     homeRegionId: integer('home_region_id').references(() => regions.id),
     locale: text('locale').notNull().default('en'),
+    /** `user` | `admin` | `reviewer` — reviewer needs `reviewerRegion`. */
     role: text('role').notNull().default('user'),
+    /** Assigned beta region when `role = reviewer` (`scotland` | `sindh`). */
+    reviewerRegion: text('reviewer_region'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     deletedAt: timestamp('deleted_at', { withTimezone: true }),
   },

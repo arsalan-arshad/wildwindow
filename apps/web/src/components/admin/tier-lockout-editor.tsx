@@ -230,6 +230,13 @@ export function TierLockoutEditor({
           }}
           className="space-y-4"
         >
+          <p className="text-sm text-ink-muted">
+            Review status: <span className="text-ink">{current.reviewStatus ?? 'pending'}</span>
+            {current.reviewComment !== null && current.reviewComment.length > 0
+              ? ` — ${current.reviewComment}`
+              : ''}
+          </p>
+
           <label className="block text-sm">
             <span className="text-ink-muted">Tier</span>
             <select

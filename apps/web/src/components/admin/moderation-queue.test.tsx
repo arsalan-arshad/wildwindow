@@ -40,6 +40,7 @@ describe('ModerationQueue (T7.7 acceptance)', () => {
           ok: true,
           role: 'admin',
           userId: '11111111-1111-4111-8111-111111111111',
+          reviewerRegion: null,
         }),
       ),
       http.get('http://api.test/v1/admin/challenge-entries', ({ request }) => {
@@ -100,6 +101,7 @@ describe('ModerationQueue (T7.7 acceptance)', () => {
           ok: true,
           role: 'admin',
           userId: '11111111-1111-4111-8111-111111111111',
+          reviewerRegion: null,
         }),
       ),
       http.get('http://api.test/v1/admin/challenge-entries', () =>
@@ -160,6 +162,7 @@ describe('ModerationQueue (T7.7 acceptance)', () => {
           ok: true,
           role: 'admin',
           userId: '11111111-1111-4111-8111-111111111111',
+          reviewerRegion: null,
         }),
       ),
       http.get('http://api.test/v1/admin/challenge-entries', ({ request }) => {

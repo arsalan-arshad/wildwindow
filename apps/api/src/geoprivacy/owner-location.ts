@@ -24,7 +24,9 @@ export const OwnerLocation = (): MethodDecorator & ClassDecorator =>
 export type RequestUser = {
   readonly id: string;
   readonly firebaseUid?: string;
-  readonly role?: 'user' | 'admin';
+  readonly role?: 'user' | 'admin' | 'reviewer';
+  /** Assigned when `role === 'reviewer'` (`scotland` | `sindh`). */
+  readonly reviewerRegion?: 'scotland' | 'sindh' | null;
   readonly email?: string | null;
   readonly displayName?: string | null;
   readonly homeRegionId?: number | null;

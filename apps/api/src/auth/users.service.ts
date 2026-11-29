@@ -18,7 +18,20 @@ function normalizeEmail(email: string | undefined): string | null {
 }
 
 function parseRole(value: string): UserRole {
-  return value === 'admin' ? 'admin' : 'user';
+  if (value === 'admin') {
+    return 'admin';
+  }
+  if (value === 'reviewer') {
+    return 'reviewer';
+  }
+  return 'user';
+}
+
+function parseReviewerRegion(value: string | null): RegionId | null {
+  if (value === 'scotland' || value === 'sindh') {
+    return value;
+  }
+  return null;
 }
 
 function parseLocale(value: string): Locale {
@@ -63,6 +76,7 @@ export class UsersService {
         homeRegionId: users.homeRegionId,
         locale: users.locale,
         role: users.role,
+        reviewerRegion: users.reviewerRegion,
         deletedAt: users.deletedAt,
       })
       .from(users)
@@ -93,6 +107,7 @@ export class UsersService {
             homeRegionId: users.homeRegionId,
             locale: users.locale,
             role: users.role,
+            reviewerRegion: users.reviewerRegion,
           });
         if (updated === undefined) {
           throw serviceUnavailable('Failed to update user');
@@ -118,6 +133,7 @@ export class UsersService {
         homeRegionId: users.homeRegionId,
         locale: users.locale,
         role: users.role,
+        reviewerRegion: users.reviewerRegion,
       });
 
     if (inserted === undefined) {
@@ -227,7 +243,9 @@ export class UsersService {
     readonly homeRegionId: number | null;
     readonly locale: string;
     readonly role: string;
+    readonly reviewerRegion: string | null;
   }): RequestUser {
+    const role = parseRole(row.role);
     return {
       id: row.id,
       firebaseUid: row.firebaseUid,
@@ -235,7 +253,8 @@ export class UsersService {
       displayName: row.displayName,
       homeRegionId: row.homeRegionId,
       locale: row.locale,
-      role: parseRole(row.role),
+      role,
+      reviewerRegion: role === 'reviewer' ? parseReviewerRegion(row.reviewerRegion) : null,
     };
   }
 }

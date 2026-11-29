@@ -61,7 +61,7 @@ export async function runMakeAdmin(options: MakeAdminOptions): Promise<MakeAdmin
 
     const [updated] = await db
       .update(users)
-      .set({ role: 'admin' })
+      .set({ role: 'admin', reviewerRegion: null })
       .where(sql`lower(${users.email}) = ${email}`)
       .returning({ id: users.id });
 

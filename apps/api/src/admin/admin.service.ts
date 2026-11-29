@@ -16,6 +16,7 @@ import {
   IngestRunStatusSchema,
   RegionIdSchema,
   SensitivityTierSchema,
+  TaxonRegionReviewStatusSchema,
   type AdminChallengeEntriesQuery,
   type AdminChallengeEntriesResponse,
   type AdminChallengeEntry,
@@ -27,13 +28,22 @@ import {
   type AdminSpeciesResponse,
   type AdminTaxonRegion,
   type AdminTaxonRegionPatch,
+  type AdminTaxonRegionReviewPatch,
+  type AdminTaxonRegionsQuery,
+  type AdminTaxonRegionsResponse,
   type RegionId,
   type SensitivityTier,
+  type TaxonRegionReviewStatus,
 } from '@wildwindow/shared';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq } from 'drizzle-orm';
 
 import { DB } from '../db/db.module.js';
-import { notFoundError, serviceUnavailable, validationError } from '../http/api-error.js';
+import {
+  forbiddenError,
+  notFoundError,
+  serviceUnavailable,
+  validationError,
+} from '../http/api-error.js';
 
 function parseTaxonId(raw: string): number {
   const trimmed = raw.trim();
@@ -278,11 +288,50 @@ export class AdminService {
     return this.toSpeciesResponse(taxonId, slug, afterRow);
   }
 
-  async getTaxonRegion(taxonIdRaw: string, regionRaw: string): Promise<AdminTaxonRegion> {
+  async getTaxonRegion(
+    taxonIdRaw: string,
+    regionRaw: string,
+    access: { readonly role: 'admin' | 'reviewer'; readonly reviewerRegion: RegionId | null },
+  ): Promise<AdminTaxonRegion> {
     const db = this.requireDb();
     const taxonId = parseTaxonId(taxonIdRaw);
     const slug = parseRegionSlug(regionRaw);
+    this.assertRegionAccess(access, slug);
     return this.loadTaxonRegion(db, taxonId, slug);
+  }
+
+  async listTaxonRegions(
+    query: AdminTaxonRegionsQuery,
+    access: { readonly role: 'admin' | 'reviewer'; readonly reviewerRegion: RegionId | null },
+  ): Promise<AdminTaxonRegionsResponse> {
+    const db = this.requireDb();
+    this.assertRegionAccess(access, query.region);
+    const region = await this.resolveRegion(db, query.region);
+
+    const conditions = [eq(taxonRegion.regionId, region.id)];
+    if (query.reviewStatus !== undefined) {
+      conditions.push(eq(taxonRegion.reviewStatus, query.reviewStatus));
+    }
+
+    const rows = await db
+      .select({
+        taxonId: taxonRegion.taxonId,
+        scientificName: taxa.scientificName,
+        tier: taxonRegion.tier,
+        lockoutMonths: taxonRegion.lockoutMonths,
+        reviewer: taxonRegion.reviewer,
+        reviewedAt: taxonRegion.reviewedAt,
+        reviewStatus: taxonRegion.reviewStatus,
+        reviewComment: taxonRegion.reviewComment,
+      })
+      .from(taxonRegion)
+      .innerJoin(taxa, eq(taxa.id, taxonRegion.taxonId))
+      .where(and(...conditions))
+      .orderBy(asc(taxa.scientificName));
+
+    return {
+      rows: rows.map((row) => this.toTaxonRegion(row, query.region)),
+    };
   }
 
   async patchTaxonRegion(
@@ -325,14 +374,7 @@ export class AdminService {
       })
       .where(and(eq(taxonRegion.taxonId, taxonId), eq(taxonRegion.regionId, region.id)));
 
-    const after: AdminTaxonRegion = {
-      taxonId: String(taxonId),
-      regionSlug: slug,
-      tier: nextTier,
-      lockoutMonths: nextLockout,
-      reviewer: nextReviewer,
-      reviewedAt: nextReviewedAt.toISOString(),
-    };
+    const after = await this.loadTaxonRegion(db, taxonId, slug);
 
     await this.writeAudit(db, {
       actorUserId,
@@ -345,6 +387,83 @@ export class AdminService {
     await this.clearForecastCache(db, taxonId);
 
     return after;
+  }
+
+  /**
+   * Approve or flag a sensitivity row (reviewers + admins). Does not change tier/lockouts.
+   */
+  async patchTaxonRegionReview(
+    taxonIdRaw: string,
+    regionRaw: string,
+    actorUserId: string,
+    actorLabel: string,
+    body: AdminTaxonRegionReviewPatch,
+    access: { readonly role: 'admin' | 'reviewer'; readonly reviewerRegion: RegionId | null },
+  ): Promise<AdminTaxonRegion> {
+    const db = this.requireDb();
+    const taxonId = parseTaxonId(taxonIdRaw);
+    const slug = parseRegionSlug(regionRaw);
+    this.assertRegionAccess(access, slug);
+
+    const current = await this.loadTaxonRegion(db, taxonId, slug);
+    const region = await this.resolveRegion(db, slug);
+    const comment =
+      body.comment !== undefined && body.comment.trim().length > 0 ? body.comment.trim() : null;
+
+    if (body.status === 'flagged' && (comment === null || comment.length === 0)) {
+      throw validationError('comment is required when status is flagged');
+    }
+
+    const now = new Date();
+    if (body.status === 'approved') {
+      await db
+        .update(taxonRegion)
+        .set({
+          reviewStatus: 'approved',
+          reviewComment: comment,
+          reviewer: actorLabel,
+          reviewedAt: now,
+        })
+        .where(and(eq(taxonRegion.taxonId, taxonId), eq(taxonRegion.regionId, region.id)));
+    } else {
+      await db
+        .update(taxonRegion)
+        .set({
+          reviewStatus: 'flagged',
+          reviewComment: comment,
+          reviewer: null,
+          reviewedAt: null,
+        })
+        .where(and(eq(taxonRegion.taxonId, taxonId), eq(taxonRegion.regionId, region.id)));
+    }
+
+    const after = await this.loadTaxonRegion(db, taxonId, slug);
+
+    await this.writeAudit(db, {
+      actorUserId,
+      action: 'taxon_region.review',
+      entity: 'taxon_region',
+      entityId: `${String(taxonId)}:${slug}`,
+      before: asJsonRecord(current),
+      after: asJsonRecord(after),
+    });
+
+    return after;
+  }
+
+  /** Reviewers may only touch their assigned region; admins may touch any. */
+  private assertRegionAccess(
+    access: { readonly role: 'admin' | 'reviewer'; readonly reviewerRegion: RegionId | null },
+    region: RegionId,
+  ): void {
+    if (access.role === 'admin') {
+      return;
+    }
+    if (access.reviewerRegion !== region) {
+      throw forbiddenError(
+        `Reviewer role is limited to region ${access.reviewerRegion ?? '(none)'}`,
+      );
+    }
   }
 
   async listChallengeEntries(
@@ -476,25 +595,51 @@ export class AdminService {
     const region = await this.resolveRegion(db, slug);
     const rows = await db
       .select({
+        taxonId: taxonRegion.taxonId,
+        scientificName: taxa.scientificName,
         tier: taxonRegion.tier,
         lockoutMonths: taxonRegion.lockoutMonths,
         reviewer: taxonRegion.reviewer,
         reviewedAt: taxonRegion.reviewedAt,
+        reviewStatus: taxonRegion.reviewStatus,
+        reviewComment: taxonRegion.reviewComment,
       })
       .from(taxonRegion)
+      .innerJoin(taxa, eq(taxa.id, taxonRegion.taxonId))
       .where(and(eq(taxonRegion.taxonId, taxonId), eq(taxonRegion.regionId, region.id)))
       .limit(1);
     const row = rows[0];
     if (row === undefined) {
       throw notFoundError(`Taxon ${String(taxonId)} has no link for region ${slug}`);
     }
+    return this.toTaxonRegion(row, slug);
+  }
+
+  private toTaxonRegion(
+    row: {
+      readonly taxonId: number;
+      readonly scientificName: string;
+      readonly tier: string;
+      readonly lockoutMonths: number[];
+      readonly reviewer: string | null;
+      readonly reviewedAt: Date | null;
+      readonly reviewStatus: string | null;
+      readonly reviewComment: string | null;
+    },
+    slug: RegionId,
+  ): AdminTaxonRegion {
+    const reviewStatus: TaxonRegionReviewStatus | null =
+      row.reviewStatus === null ? null : TaxonRegionReviewStatusSchema.parse(row.reviewStatus);
     return {
-      taxonId: String(taxonId),
+      taxonId: String(row.taxonId),
       regionSlug: slug,
+      scientificName: row.scientificName,
       tier: SensitivityTierSchema.parse(row.tier),
       lockoutMonths: normalizeLockoutMonths(row.lockoutMonths),
       reviewer: row.reviewer,
       reviewedAt: row.reviewedAt?.toISOString() ?? null,
+      reviewStatus,
+      reviewComment: row.reviewComment,
     };
   }
 

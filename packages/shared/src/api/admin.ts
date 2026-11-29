@@ -1,12 +1,19 @@
 import { z } from 'zod';
 
-import { RegionIdSchema, SensitivityTierSchema, TaxonIdSchema } from './common.js';
+import {
+  RegionIdSchema,
+  SensitivityTierSchema,
+  TaxonIdSchema,
+  TaxonRegionReviewStatusSchema,
+} from './common.js';
 
-/** GET /v1/admin/session — confirms database admin role (T5.13 / T7.6). */
+/** GET /v1/admin/session — confirms database admin or reviewer role (T5.13 / T7.6). */
 export const AdminSessionSchema = z.object({
   ok: z.literal(true),
-  role: z.literal('admin'),
+  role: z.enum(['admin', 'reviewer']),
   userId: z.string().uuid(),
+  /** Set when `role === 'reviewer'`; null for admins. */
+  reviewerRegion: RegionIdSchema.nullable(),
 });
 export type AdminSession = z.infer<typeof AdminSessionSchema>;
 
@@ -58,12 +65,50 @@ export type AdminTaxonRegionPatch = z.infer<typeof AdminTaxonRegionPatchSchema>;
 export const AdminTaxonRegionSchema = z.object({
   taxonId: TaxonIdSchema,
   regionSlug: RegionIdSchema,
+  scientificName: z.string().min(1).optional(),
   tier: SensitivityTierSchema,
   lockoutMonths: z.array(z.number().int().min(1).max(12)),
   reviewer: z.string().nullable(),
   reviewedAt: z.string().datetime().nullable(),
+  reviewStatus: TaxonRegionReviewStatusSchema.nullable(),
+  reviewComment: z.string().nullable(),
 });
 export type AdminTaxonRegion = z.infer<typeof AdminTaxonRegionSchema>;
+
+/** GET /v1/admin/taxon-regions */
+export const AdminTaxonRegionsQuerySchema = z.object({
+  region: RegionIdSchema,
+  reviewStatus: TaxonRegionReviewStatusSchema.optional(),
+});
+export type AdminTaxonRegionsQuery = z.infer<typeof AdminTaxonRegionsQuerySchema>;
+
+export const AdminTaxonRegionsResponseSchema = z.object({
+  rows: z.array(AdminTaxonRegionSchema),
+});
+export type AdminTaxonRegionsResponse = z.infer<typeof AdminTaxonRegionsResponseSchema>;
+
+/**
+ * PATCH /v1/admin/taxon-region/:taxonId/:region/review
+ * Reviewers (and admins) approve or flag a sensitivity row; does not change tier/lockouts.
+ */
+export const AdminTaxonRegionReviewPatchSchema = z
+  .object({
+    status: TaxonRegionReviewStatusSchema,
+    comment: z.string().max(2000).optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.status === 'flagged') {
+      const comment = value.comment;
+      if (comment === undefined || comment.trim().length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'comment is required when status is flagged',
+          path: ['comment'],
+        });
+      }
+    }
+  });
+export type AdminTaxonRegionReviewPatch = z.infer<typeof AdminTaxonRegionReviewPatchSchema>;
 
 export const ChallengeEntryModerationStatusSchema = z.enum(['pending', 'approved', 'rejected']);
 export type ChallengeEntryModerationStatus = z.infer<typeof ChallengeEntryModerationStatusSchema>;

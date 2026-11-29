@@ -2,19 +2,23 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import type { AdminSession } from '@wildwindow/shared/api';
 import { createApiClient, type ApiClient } from '@wildwindow/shared/client';
 
+import { tryGetApiBaseUrl } from '@/lib/api';
 import { getDefaultAuthClient, unavailableAuthClient } from '@/lib/auth/firebase-auth-client';
 import type { AuthClient, AuthUser } from '@/lib/auth/types';
-import { tryGetApiBaseUrl } from '@/lib/api';
 
-export type AdminAccess = 'loading' | 'signed_out' | 'forbidden' | 'admin' | 'unavailable';
+export type AdminAccess =
+  'loading' | 'signed_out' | 'forbidden' | 'admin' | 'reviewer' | 'unavailable';
 
 type AuthContextValue = {
   readonly authConfigured: boolean;
   readonly user: AuthUser | null;
   readonly authReady: boolean;
   readonly adminAccess: AdminAccess;
+  /** Present when adminAccess is admin or reviewer. */
+  readonly adminSession: AdminSession | null;
   readonly apiClient: ApiClient | null;
   readonly signInWithEmailPassword: (email: string, password: string) => Promise<void>;
   readonly signOut: () => Promise<void>;
@@ -46,6 +50,7 @@ export function AuthProvider({ children, authClient, apiBaseUrl }: AuthProviderP
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [adminAccess, setAdminAccess] = useState<AdminAccess>('loading');
+  const [adminSession, setAdminSession] = useState<AdminSession | null>(null);
 
   const apiClient = useMemo(() => {
     if (resolvedBaseUrl === null) {
@@ -68,30 +73,36 @@ export function AuthProvider({ children, authClient, apiBaseUrl }: AuthProviderP
   useEffect(() => {
     if (!authReady) {
       setAdminAccess('loading');
+      setAdminSession(null);
       return;
     }
 
     if (!client.configured || resolvedBaseUrl === null || apiClient === null) {
       setAdminAccess('unavailable');
+      setAdminSession(null);
       return;
     }
 
     if (user === null) {
       setAdminAccess('signed_out');
+      setAdminSession(null);
       return;
     }
 
     let cancelled = false;
     setAdminAccess('loading');
+    setAdminSession(null);
 
     void (async () => {
       try {
-        await apiClient.admin.session();
+        const session = await apiClient.admin.session();
         if (!cancelled) {
-          setAdminAccess('admin');
+          setAdminSession(session);
+          setAdminAccess(session.role === 'reviewer' ? 'reviewer' : 'admin');
         }
       } catch {
         if (!cancelled) {
+          setAdminSession(null);
           setAdminAccess('forbidden');
         }
       }
@@ -108,6 +119,7 @@ export function AuthProvider({ children, authClient, apiBaseUrl }: AuthProviderP
       user,
       authReady,
       adminAccess,
+      adminSession,
       apiClient,
       async signInWithEmailPassword(email, password) {
         await client.signInWithEmailPassword(email, password);
@@ -116,7 +128,7 @@ export function AuthProvider({ children, authClient, apiBaseUrl }: AuthProviderP
         await client.signOut();
       },
     }),
-    [client, user, authReady, adminAccess, apiClient],
+    [client, user, authReady, adminAccess, adminSession, apiClient],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
