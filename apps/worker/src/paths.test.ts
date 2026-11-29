@@ -1,14 +1,10 @@
 import { resolve } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { WW_DOWNLOAD_DIR_ENV, defaultDownloadDir, repoRoot } from './paths.js';
 
 describe('defaultDownloadDir', () => {
-  afterEach(() => {
-    delete process.env[WW_DOWNLOAD_DIR_ENV];
-  });
-
   it('defaults to <repoRoot>/data/downloads when WW_DOWNLOAD_DIR is unset', () => {
     const env: NodeJS.ProcessEnv = {};
     expect(defaultDownloadDir(env)).toBe(resolve(repoRoot(), 'data', 'downloads'));
