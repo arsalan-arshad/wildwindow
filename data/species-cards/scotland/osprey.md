@@ -1,5 +1,5 @@
 ---
-# slug: osprey · region: scotland · status: draft (derived; no review stamps yet)
+# slug: osprey · region: scotland · status: reviewed (derived from reviewedBy + reviewedAt). Owner sign-off 2026-11-29; external expert review still pending
 # Tier: highly_protected. Forecasts are off during the breeding lockout and areas are shown as a label only, never as map cells.
 scientificName: Pandion haliaetus
 settings:
@@ -33,6 +33,8 @@ ethicsMd: |
 legalMd: |
   Scotland: the osprey is on Schedule 1 of the Wildlife and Countryside Act 1981 (as amended in Scotland). It is an offence to intentionally or recklessly disturb it while it is building a nest or is in, on or near a nest with eggs or young, or to disturb its dependent young. Photography at or near a nest needs a NatureScot licence. Taking, damaging or interfering with a nest in use is an offence for all wild birds. Follow the Scottish Outdoor Access Code.
   This is not legal advice. Draft wording, to be checked before launch (PRD E8).
+reviewedBy: Arsalan Arshad
+reviewedAt: 2026-11-29T10:00:00.000Z
 ---
 
 ## Fieldcraft
@@ -53,4 +55,4 @@ Scene keys: **perched**, **flight** (hunting / diving), **low light**. These are
 - NatureScot — Licensing: wildlife photography in Scotland: https://www.nature.scot/guidance-licensing-wildlife-photography-scotland
 - Scottish Outdoor Access Code: https://www.outdooraccess-scotland.scot/
 - IUCN Red List: _Pandion haliaetus_, Least Concern (via GBIF taxon 2480726)
-- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
+- Status: **reviewed** (owner sign-off, Arsalan Arshad, 2026-11-29). External expert review still pending (T8.2).

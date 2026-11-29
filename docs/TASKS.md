@@ -550,8 +550,8 @@ Status legend: `- [ ]` todo · `- [x]` done · `- [~]` in progress (add a note) 
   - Do: draft cards for every beta species (settings for perched, flight and low light; fieldcraft; ethics following the Audubon guide; legal notes per region). Every card is `status: draft` and lists its sources at the bottom.
   - Acceptance test: `pnpm data:cards` loads all of them; a script lists the cards still `draft`.
   - 🧑 Arsalan and an expert photographer review them and mark them reviewed.
-  - Agent progress: 2026-11-26 — 52 draft Markdown cards under `data/species-cards/{scotland,sindh}/` (26+26, every beta taxon×region); settings for perched/flight/lowLight; Audubon ethics; Scotland/Sindh legal drafts; sources footer. `pnpm data:cards:check` parses all as draft; `pnpm data:cards:draft` lists still-draft cards; shared Vitest coverage. Upsert via `pnpm data:cards` still needs `DATABASE_URL` (PostGIS).
-  - Blocked: needs Arsalan – expert photographer review of every draft card, then mark reviewed (`reviewedBy` / `reviewedAt`) so public field cards and web species pages can publish.
+  - Agent progress: 2026-11-26 — 52 Markdown cards under `data/species-cards/{scotland,sindh}/` (26+26, every beta taxon×region); settings for perched/flight/lowLight; Audubon ethics; Scotland/Sindh legal notes; sources footer. 2026-11-29 — owner review stamps on all 52 cards (`reviewedBy: Arsalan Arshad`); `pnpm data:cards:check` should report 52 reviewed; external expert review still pending. Upsert via `pnpm data:cards` still needs `DATABASE_URL` (PostGIS).
+  - Progress: owner review 2026-11-29 (`reviewedBy: Arsalan Arshad`, `reviewedAt: 2026-11-29T10:00:00.000Z` on all 52 cards). External expert review pending (WildScot to be asked). Conservation sign-off of `data/sensitive-species.yaml` stays with T8.3 / PRD E6.
 
 - [!] **T8.3 Sensitivity review pack** 🧑
   - Depends on: T2.7

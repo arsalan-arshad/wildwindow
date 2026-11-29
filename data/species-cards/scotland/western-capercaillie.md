@@ -1,5 +1,5 @@
 ---
-# slug: western-capercaillie · region: scotland · status: draft (derived; no review stamps yet)
+# slug: western-capercaillie · region: scotland · status: reviewed (derived from reviewedBy + reviewedAt). Owner sign-off 2026-11-29; external expert review still pending
 # Tier: no_forecast. Never forecast, never mapped. This card exists to tell people NOT to go looking.
 # The repo test needs all three settings blocks, so these are for a CHANCE encounter from a main path only. They are not a guide to finding the bird.
 scientificName: Tetrao urogallus
@@ -37,6 +37,8 @@ ethicsMd: |
 legalMd: |
   Scotland: the capercaillie is on Schedule 1 of the Wildlife and Countryside Act 1981. It was moved there from the quarry list (Schedule 2) by the Wildlife and Countryside Act 1981 (Amendment) (Scotland) Regulations 2001, SSI 2001/337. It is an offence to intentionally or recklessly disturb a capercaillie while it is lekking, building a nest, or in, on or near a nest with eggs or young, or to disturb its dependent young. It is also an offence at any time to kill, injure or take one, or to take its eggs. Police patrols and CCTV operate around leks in the breeding season.
   This is not legal advice. Draft wording, to be checked before launch (PRD E8).
+reviewedBy: Arsalan Arshad
+reviewedAt: 2026-11-29T10:00:00.000Z
 ---
 
 ## Fieldcraft
@@ -56,4 +58,4 @@ The settings above are only for an unplanned encounter from a main path. They do
 - NatureScot — Genetic scorecard indicator, western capercaillie (Scottish risk: serious): https://www.nature.scot/doc/genetic-scorecard-indicator-western-capercaillie
 - National Audubon Society — Guide to Ethical Bird Photography: https://www.audubon.org/photography/awards/audubons-guide-ethical-bird-photography-and-videography
 - IUCN Red List: _Tetrao urogallus_, Least Concern globally (via GBIF taxon 2473577). The Scottish population is critically small.
-- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
+- Status: **reviewed** (owner sign-off, Arsalan Arshad, 2026-11-29). External expert review still pending (T8.2).

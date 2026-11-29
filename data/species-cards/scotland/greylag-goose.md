@@ -29,6 +29,8 @@ ethicsMd: |
 legalMd: |
   Scotland: all wild birds, their nests, eggs and dependent young are protected under the Wildlife and Countryside Act 1981 (as amended in Scotland). In most of Scotland the greylag goose is not on Schedule 1. In the Outer Hebrides, Caithness, Sutherland and Wester Ross it is on Schedule 1 Part II, which gives extra protection during the close season — in those areas, photography at or near a nest would need a NatureScot licence. Everywhere, keep well away from nests and do not repeatedly flush flocks. Follow the Scottish Outdoor Access Code.
   This is not legal advice. Draft wording, to be checked before launch (PRD E8).
+reviewedBy: Arsalan Arshad
+reviewedAt: 2026-11-29T10:00:00.000Z
 ---
 
 ## Fieldcraft
@@ -43,4 +45,4 @@ Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **lo
 - Wildlife and Countryside Act 1981, Schedule 1 Part II: https://www.legislation.gov.uk/ukpga/1981/69/schedule/1
 - NatureScot — Licensing: wildlife photography in Scotland: https://www.nature.scot/guidance-licensing-wildlife-photography-scotland
 - IUCN Red List: _Anser anser_, Least Concern (via GBIF taxon 2498036)
-- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
+- Status: **reviewed** (owner sign-off, Arsalan Arshad, 2026-11-29). External expert review still pending (T8.2).

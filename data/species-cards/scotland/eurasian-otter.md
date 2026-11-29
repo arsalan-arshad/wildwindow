@@ -1,5 +1,5 @@
 ---
-# slug: eurasian-otter · region: scotland · status: draft (derived; no review stamps yet)
+# slug: eurasian-otter · region: scotland · status: reviewed (derived from reviewedBy + reviewedAt). Owner sign-off 2026-11-29; external expert review still pending
 scientificName: Lutra lutra
 settings:
   perched:
@@ -33,6 +33,8 @@ ethicsMd: |
 legalMd: |
   Scotland: the otter is a European protected species under the Conservation (Natural Habitats, &c.) Regulations 1994 (as amended in Scotland). It is an offence to deliberately or recklessly harass an otter, to disturb it in a holt or other shelter, or to disturb it while it is rearing young. It is also an offence to damage or destroy a breeding site or resting place, whether or not you do so deliberately. Photography at or near a holt, or of otters rearing young, needs a NatureScot licence. Follow the Scottish Outdoor Access Code.
   This is not legal advice. Draft wording, to be checked before launch (PRD E8).
+reviewedBy: Arsalan Arshad
+reviewedAt: 2026-11-29T10:00:00.000Z
 ---
 
 ## Fieldcraft
@@ -52,4 +54,4 @@ Scene keys: **perched**, **flight** (swimming), **low light**. These are startin
 - NatureScot — Otters: licences for surveys and research (photography at or near holts): https://www.nature.scot/professional-advice/protected-areas-and-species/licensing/species-licensing-z-guide/otters/otters-licences-surveys-and-research
 - NatureScot — Licensing: wildlife photography in Scotland: https://www.nature.scot/guidance-licensing-wildlife-photography-scotland
 - IUCN Red List: _Lutra lutra_, Near Threatened (via GBIF taxon 2433753)
-- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
+- Status: **reviewed** (owner sign-off, Arsalan Arshad, 2026-11-29). External expert review still pending (T8.2).

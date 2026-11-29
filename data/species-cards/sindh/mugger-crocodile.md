@@ -29,13 +29,15 @@ ethicsMd: |
 legalMd: |
   Sindh: under the Sindh Wildlife Protection, Preservation, Conservation and Management Act 2020, this species is a protected animal on the First Schedule (all crocodiles). Hunting, killing, capture and trade are not allowed. Entering a notified protected area (national park, wildlife sanctuary or game reserve) needs a Sindh Wildlife Department permit.
   This is not legal advice. Draft wording, to be checked before launch (PRD E8).
+reviewedBy: Arsalan Arshad
+reviewedAt: 2026-11-29T10:00:00.000Z
 ---
 
 ## Fieldcraft
 
 Riverbanks and marsh edges from a safe elevated or distant viewpoint. Mugger crocodiles are dangerous at close range — never approach the waterline for a wider lens. Use a long lens and local knowledge of basking spots that are already visible from public ground.
 
-Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **low light** (dawn, dusk or night). Starting points only — expose for the subject and respect local light.
+Scene keys: **perched** (still / basking), **flight** (moving — swimming or slipping into the water, not airborne), **low light**. Starting points only — expose for the subject and respect local light.
 
 ## Sources
 
@@ -43,4 +45,4 @@ Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **lo
 - Sindh Wildlife Protection, Preservation, Conservation and Management Act 2020 (Sindh Act No. XXIII of 2020), First Schedule: https://www.pas.gov.pk/uploads/acts/Sindh%20Act%20No.XXIII%20of%202020.pdf
 - Sindh Wildlife Department: https://wildlife.sindh.gov.pk/
 - IUCN Red List: _Crocodylus palustris_, Vulnerable (via GBIF taxon 2441350)
-- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
+- Status: **reviewed** (owner sign-off, Arsalan Arshad, 2026-11-29). External expert review still pending (T8.2).

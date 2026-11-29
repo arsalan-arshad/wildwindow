@@ -1,6 +1,6 @@
 ---
 # slug: common-kingfisher (from filename) · region: scotland (from folder)
-# status: draft (derived: no reviewedBy/reviewedAt yet; do not add them as null, the Zod schema rejects null)
+# status: reviewed (derived from reviewedBy + reviewedAt). Owner sign-off 2026-11-29; external expert review still pending
 scientificName: Alcedo atthis
 settings:
   perched:
@@ -32,6 +32,8 @@ ethicsMd: |
 legalMd: |
   Scotland: the kingfisher is listed on Schedule 1 of the Wildlife and Countryside Act 1981 (as amended in Scotland). It is an offence to intentionally or recklessly disturb it while it is building a nest or is in, on or near a nest with eggs or young, or to disturb its dependent young. Photography at or near a nest needs a NatureScot licence. Follow the Scottish Outdoor Access Code.
   This is not legal advice. Draft wording, to be checked before launch (PRD E8).
+reviewedBy: Arsalan Arshad
+reviewedAt: 2026-11-29T10:00:00.000Z
 ---
 
 ## Fieldcraft
@@ -52,4 +54,4 @@ Scene keys: **perched**, **flight**, **low light**. These are starting points on
 - Scottish Outdoor Access Code: https://www.outdooraccess-scotland.scot/
 - RSPB — Kingfisher species page: https://www.rspb.org.uk/birds-and-wildlife/kingfisher
 - IUCN Red List: _Alcedo atthis_, Least Concern (via GBIF taxon 2475532)
-- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
+- Status: **reviewed** (owner sign-off, Arsalan Arshad, 2026-11-29). External expert review still pending (T8.2).

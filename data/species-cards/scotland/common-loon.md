@@ -29,6 +29,8 @@ ethicsMd: |
 legalMd: |
   Scotland: the great northern diver (common loon) is a Schedule 1 bird under the Wildlife and Countryside Act 1981 (the Act lists "Divers (all species)"). It is an offence to intentionally or recklessly disturb it while it is building a nest or is in, on or near a nest with eggs or young, or to disturb its dependent young. Photography at or near a nest needs a NatureScot licence. Follow the Scottish Outdoor Access Code.
   This is not legal advice. Draft wording, to be checked before launch (PRD E8).
+reviewedBy: Arsalan Arshad
+reviewedAt: 2026-11-29T10:00:00.000Z
 ---
 
 ## Fieldcraft
@@ -44,4 +46,4 @@ Scene keys: **perched** (on the water), **flight**, **low light**. These are sta
 - NatureScot — Licensing: wildlife photography in Scotland: https://www.nature.scot/guidance-licensing-wildlife-photography-scotland
 - BTO BirdFacts — Great northern diver: https://www.bto.org/learn/about-birds/birdfacts/great-northern-diver
 - IUCN Red List: _Gavia immer_, Least Concern (via GBIF taxon 2481962)
-- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
+- Status: **reviewed** (owner sign-off, Arsalan Arshad, 2026-11-29). External expert review still pending (T8.2).

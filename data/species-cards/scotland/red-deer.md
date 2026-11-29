@@ -1,5 +1,5 @@
 ---
-# slug: red-deer · region: scotland · status: draft (derived; no review stamps yet)
+# slug: red-deer · region: scotland · status: reviewed (derived from reviewedBy + reviewedAt). Owner sign-off 2026-11-29; external expert review still pending
 scientificName: Cervus elaphus
 settings:
   perched:
@@ -32,6 +32,8 @@ ethicsMd: |
 legalMd: |
   Scotland: red deer are not specially protected for watching or photography. Deer management and shooting fall under the Deer (Scotland) Act 1996, which doesn't regulate photographers. Respect estate stalking (mainly late summer to winter): follow the Scottish Outdoor Access Code, check estate notices and the "Heading for the Scottish Hills" service, and follow reasonable route advice. NatureScot is the deer regulator in Scotland. Animal welfare law protects wild animals from unnecessary suffering.
   This is not legal advice. Draft wording, to be checked before launch (PRD E8).
+reviewedBy: Arsalan Arshad
+reviewedAt: 2026-11-29T10:00:00.000Z
 ---
 
 ## Fieldcraft
@@ -52,4 +54,4 @@ Scene keys: **perched** (standing), **flight** (running / rut action), **low lig
 - Heading for the Scottish Hills (stalking information): https://www.outdooraccess-scotland.scot/practical-guide-all/heading-scottish-hills
 - NatureScot — Deer: https://www.nature.scot/plants-animals-and-fungi/mammals/land-mammals/deer
 - IUCN Red List: _Cervus elaphus_, Least Concern (via GBIF taxon 2440958)
-- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
+- Status: **reviewed** (owner sign-off, Arsalan Arshad, 2026-11-29). External expert review still pending (T8.2).

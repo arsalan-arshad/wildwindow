@@ -29,13 +29,15 @@ ethicsMd: |
 legalMd: |
   Scotland: the hedgehog is not on Schedule 5 of the Wildlife and Countryside Act 1981, so it does not have the same strict protection as some other mammals, but it is a priority species and animal welfare law still protects wild animals from unnecessary suffering. Never handle a hedgehog for a photograph. Follow the Scottish Outdoor Access Code. NatureScot publishes general wildlife-watching advice.
   This is not legal advice. Draft wording, to be checked before launch (PRD E8).
+reviewedBy: Arsalan Arshad
+reviewedAt: 2026-11-29T10:00:00.000Z
 ---
 
 ## Fieldcraft
 
 Garden edges and quiet paths after dusk. Use a red-filtered lamp sparingly if at all; prefer ambient light. Never handle hedgehogs for a photo and keep dogs away while you work.
 
-Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **low light** (dawn, dusk or night). Starting points only — expose for the subject and respect local light.
+Scene keys: **perched** (still / portrait), **flight** (moving — walking, running or climbing, not airborne), **low light** (dawn, dusk or night). Starting points only — expose for the subject and respect local light.
 
 ## Sources
 
@@ -43,4 +45,4 @@ Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **lo
 - Wildlife and Countryside Act 1981: https://www.legislation.gov.uk/ukpga/1981/69
 - NatureScot — Licensing: wildlife photography in Scotland: https://www.nature.scot/guidance-licensing-wildlife-photography-scotland
 - IUCN Red List: _Erinaceus europaeus_, Least Concern (via GBIF taxon 5219616)
-- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
+- Status: **reviewed** (owner sign-off, Arsalan Arshad, 2026-11-29). External expert review still pending (T8.2).

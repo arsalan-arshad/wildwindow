@@ -2,23 +2,24 @@
 scientificName: Falco peregrinus
 settings:
   perched:
-    shutter: '1/500'
-    aperture: 'f/5.6'
-    iso: '400'
-    focusMode: 'AF-S / single-point'
-    driveMode: 'Single'
+    shutter: '1/800–1/1600'
+    aperture: 'f/5.6–f/8'
+    iso: '200–1600'
+    focusMode: 'AF-C, animal-eye / single-point'
+    driveMode: 'Continuous low'
   flight:
-    shutter: '1/2000'
-    aperture: 'f/5.6'
-    iso: '800'
-    focusMode: 'AF-C / zone or animal-eye'
+    note: 'Hunting flight or a stoop — keep the shutter very high'
+    shutter: '1/2500–1/4000'
+    aperture: 'f/5.6–f/8'
+    iso: '800–3200 (auto ISO)'
+    focusMode: 'AF-C, zone or animal-eye tracking'
     driveMode: 'Continuous high'
   lowLight:
-    shutter: '1/320'
-    aperture: 'f/4'
-    iso: '1600'
-    focusMode: 'AF-C / flexible spot'
-    driveMode: 'Continuous low'
+    shutter: '1/800–1/1600 (still leave room for movement)'
+    aperture: 'wide open'
+    iso: '3200–6400'
+    focusMode: 'AF-C, flexible spot'
+    driveMode: 'Continuous high'
 ethicsMd: |
   Follow the Audubon Guide to Ethical Bird Photography (same principles for birds):
   - No baiting or luring for photographs
@@ -29,6 +30,8 @@ ethicsMd: |
 legalMd: |
   Scotland: the peregrine falcon is listed on Schedule 1 of the Wildlife and Countryside Act 1981 (as amended in Scotland). It is an offence to intentionally or recklessly disturb it while it is building a nest or is in, on or near a nest with eggs or young, or to disturb its dependent young. Photography at or near a nest needs a NatureScot licence. Follow the Scottish Outdoor Access Code.
   This is not legal advice. Draft wording, to be checked before launch (PRD E8).
+reviewedBy: Arsalan Arshad
+reviewedAt: 2026-11-29T10:00:00.000Z
 ---
 
 ## Fieldcraft
@@ -43,4 +46,4 @@ Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **lo
 - Wildlife and Countryside Act 1981, Schedule 1: https://www.legislation.gov.uk/ukpga/1981/69/schedule/1
 - NatureScot — Licensing: wildlife photography in Scotland: https://www.nature.scot/guidance-licensing-wildlife-photography-scotland
 - IUCN Red List: _Falco peregrinus_, Least Concern (via GBIF taxon 2481047)
-- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
+- Status: **reviewed** (owner sign-off, Arsalan Arshad, 2026-11-29). External expert review still pending (T8.2).
