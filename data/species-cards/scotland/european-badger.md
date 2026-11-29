@@ -29,6 +29,8 @@ ethicsMd: |
 legalMd: |
   Scotland: badgers and their setts are protected under the Protection of Badgers Act 1992 (as amended). It is an offence to wilfully kill, injure or take a badger, or to interfere with a sett, including by disturbing a badger in a sett. Photographing or waiting at a sett can be an offence if it causes disturbance. A NatureScot licence is needed for work that would otherwise break this law. Follow the Scottish Outdoor Access Code.
   This is not legal advice. Draft wording, to be checked before launch (PRD E8).
+reviewedBy: Arsalan Arshad
+reviewedAt: 2026-11-29T10:00:00.000Z
 ---
 
 ## Fieldcraft
@@ -44,4 +46,4 @@ Scene keys: **perched** (still / portrait), **flight** (moving), **low light** (
 - NatureScot — Badgers and licensing: https://www.nature.scot/professional-advice/protected-areas-and-species/licensing/species-licensing-z-guide/badgers-and-licensing
 - NatureScot — Licensing: wildlife photography in Scotland: https://www.nature.scot/guidance-licensing-wildlife-photography-scotland
 - IUCN Red List: _Meles meles_, Least Concern (via GBIF taxon 2433875)
-- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
+- Status: **reviewed** (owner sign-off, Arsalan Arshad, 2026-11-29). External expert review still pending (T8.2).

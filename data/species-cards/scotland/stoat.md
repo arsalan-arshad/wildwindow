@@ -8,7 +8,7 @@ settings:
     focusMode: 'AF-S / single-point'
     driveMode: 'Single'
   flight:
-    shutter: '1/1000'
+    shutter: '1/2000–1/3200'
     aperture: 'f/4'
     iso: '1600'
     focusMode: 'AF-C / animal-eye or zone'
@@ -29,13 +29,15 @@ ethicsMd: |
 legalMd: |
   Scotland: stoats are not protected from being killed or taken, but they are listed on Schedule 6ZA of the Wildlife and Countryside Act 1981, which restricts certain traps. Ordinary photography does not need a NatureScot licence. Do not dig out or block holes to force an appearance. Follow the Scottish Outdoor Access Code.
   This is not legal advice. Draft wording, to be checked before launch (PRD E8).
+reviewedBy: Arsalan Arshad
+reviewedAt: 2026-11-29T10:00:00.000Z
 ---
 
 ## Fieldcraft
 
 Stone walls, dykes and field edges in good daylight. Stoats move fast — pre-focus on likely hunting lines and wait. Do not dig out or block rabbit holes to force an appearance.
 
-Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **low light** (dawn, dusk or night). Starting points only — expose for the subject and respect local light.
+Scene keys: **perched** (still / portrait), **flight** (moving — walking, running or climbing, not airborne), **low light** (dawn, dusk or night). Starting points only — expose for the subject and respect local light.
 
 ## Sources
 
@@ -43,4 +45,4 @@ Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **lo
 - Wildlife and Countryside Act 1981: https://www.legislation.gov.uk/ukpga/1981/69
 - NatureScot — Licensing: wildlife photography in Scotland: https://www.nature.scot/guidance-licensing-wildlife-photography-scotland
 - IUCN Red List: _Mustela erminea_, Least Concern (via GBIF taxon 5219019)
-- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
+- Status: **reviewed** (owner sign-off, Arsalan Arshad, 2026-11-29). External expert review still pending (T8.2).

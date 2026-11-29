@@ -1,5 +1,5 @@
 ---
-# slug: roe-deer · region: scotland · status: draft (derived; no review stamps yet)
+# slug: roe-deer · region: scotland · status: reviewed (derived from reviewedBy + reviewedAt). Owner sign-off 2026-11-29; external expert review still pending
 scientificName: Capreolus capreolus
 settings:
   perched:
@@ -33,6 +33,8 @@ ethicsMd: |
 legalMd: |
   Scotland: roe deer are not specially protected for watching or photography. Deer management and shooting are regulated by the Deer (Scotland) Act 1996. Follow the Scottish Outdoor Access Code, including keeping dogs under close control near young animals and avoiding fields with crops or livestock. NatureScot is the deer regulator in Scotland. Animal welfare law protects wild animals from unnecessary suffering.
   This is not legal advice. Draft wording, to be checked before launch (PRD E8).
+reviewedBy: Arsalan Arshad
+reviewedAt: 2026-11-29T10:00:00.000Z
 ---
 
 ## Fieldcraft
@@ -52,4 +54,4 @@ Scene keys: **perched** (standing), **flight** (running), **low light**. These a
 - Scottish Outdoor Access Code: https://www.outdooraccess-scotland.scot/
 - NatureScot — Deer: https://www.nature.scot/plants-animals-and-fungi/mammals/land-mammals/deer
 - IUCN Red List: _Capreolus capreolus_, Least Concern (via GBIF taxon 5220126)
-- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
+- Status: **reviewed** (owner sign-off, Arsalan Arshad, 2026-11-29). External expert review still pending (T8.2).

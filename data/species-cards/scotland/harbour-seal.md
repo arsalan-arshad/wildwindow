@@ -2,23 +2,25 @@
 scientificName: Phoca vitulina
 settings:
   perched:
-    shutter: '1/1000'
-    aperture: 'f/5.6'
-    iso: '400'
-    focusMode: 'AF-C / animal-eye'
-    driveMode: 'Continuous high'
+    note: 'Hauled out or resting at the surface'
+    shutter: '1/500–1/1000'
+    aperture: 'f/6.3–f/8'
+    iso: '200–800'
+    focusMode: 'AF-C, animal-eye'
+    driveMode: 'Continuous low'
   flight:
-    shutter: '1/1600'
-    aperture: 'f/5.6'
-    iso: '800'
-    focusMode: 'AF-C / zone'
+    note: 'Swimming, porpoising or splashing'
+    shutter: '1/1600–1/3200'
+    aperture: 'f/5.6–f/8'
+    iso: '400–1600 (auto ISO)'
+    focusMode: 'AF-C, zone / tracking'
     driveMode: 'Continuous high'
   lowLight:
-    shutter: '1/500'
-    aperture: 'f/4'
-    iso: '1600'
-    focusMode: 'AF-C / flexible spot'
-    driveMode: 'Continuous low'
+    shutter: '1/250–1/500'
+    aperture: 'wide open'
+    iso: '1600–6400'
+    focusMode: 'AF-S, single point'
+    driveMode: 'Continuous low, use support'
 ethicsMd: |
   Same principles as the Audubon Guide to Ethical Bird Photography, applied to marine mammals:
   - No baiting, feeding or luring, and no playback of calls. Don't fly drones over seals. Keep dogs on a lead and away.
@@ -29,6 +31,8 @@ ethicsMd: |
 legalMd: |
   Scotland: harbour seals are protected under the Marine (Scotland) Act 2010. It is an offence to intentionally or recklessly kill, injure or take a seal at any time, and to harass seals at a designated haul-out site (Protection of Seals (Designation of Haul-Out Sites) (Scotland) Order 2014). Treat every haul-out as if it were designated. Pupping is about June–July — give mothers and pups extra space. Follow the Scottish Marine Wildlife Watching Code and the Scottish Outdoor Access Code. NatureScot guidance on protected seals is linked below.
   This is not legal advice. Draft wording, to be checked before launch (PRD E8).
+reviewedBy: Arsalan Arshad
+reviewedAt: 2026-11-29T10:00:00.000Z
 ---
 
 ## Fieldcraft
@@ -45,4 +49,4 @@ Scene keys: **perched** (hauled out), **flight** (swimming), **low light**. Thes
 - Protection of Seals (Designation of Haul-Out Sites) (Scotland) Order 2014: https://www.legislation.gov.uk/ssi/2014/185
 - Scottish Marine Wildlife Watching Code (NatureScot): https://www.nature.scot/professional-advice/land-and-sea-management/managing-coasts-and-seas/scottish-marine-wildlife-watching-code
 - IUCN Red List: _Phoca vitulina_, Least Concern (via GBIF taxon 2434793)
-- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
+- Status: **reviewed** (owner sign-off, Arsalan Arshad, 2026-11-29). External expert review still pending (T8.2).

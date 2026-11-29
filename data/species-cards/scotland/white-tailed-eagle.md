@@ -1,5 +1,5 @@
 ---
-# slug: white-tailed-eagle · region: scotland · status: draft (derived; no review stamps yet)
+# slug: white-tailed-eagle · region: scotland · status: reviewed (derived from reviewedBy + reviewedAt). Owner sign-off 2026-11-29; external expert review still pending
 # Tier: highly_protected. Forecasts are off during the breeding lockout and areas are shown as a label only.
 scientificName: Haliaeetus albicilla
 settings:
@@ -33,6 +33,8 @@ ethicsMd: |
 legalMd: |
   Scotland: the white-tailed eagle is on Schedule 1 of the Wildlife and Countryside Act 1981 (as amended in Scotland), so disturbance at or near an active nest, or of dependent young, is an offence. It is also on Schedule 1A, which makes harassment an offence at any time of year, and on Schedule A1, which protects its nests all year even when they are not in use. Photography at or near a nest needs a NatureScot licence. Follow the Scottish Marine Wildlife Watching Code and the Scottish Outdoor Access Code.
   This is not legal advice. Draft wording, to be checked before launch (PRD E8).
+reviewedBy: Arsalan Arshad
+reviewedAt: 2026-11-29T10:00:00.000Z
 ---
 
 ## Fieldcraft
@@ -54,4 +56,4 @@ Scene keys: **perched**, **flight**, **low light**. These are starting points on
 - NatureScot — licensing disturbance of wild birds: https://www.nature.scot/doc/guidance-licensing-disturbance-wild-birds-protected-under-wildlife-and-countryside-act-1981-and
 - NatureScot — Scottish Marine Wildlife Watching Code: https://www.nature.scot/professional-advice/land-and-sea-management/managing-coasts-and-seas/scottish-marine-wildlife-watching-code
 - IUCN Red List: _Haliaeetus albicilla_, Least Concern (via GBIF taxon 2480449)
-- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
+- Status: **reviewed** (owner sign-off, Arsalan Arshad, 2026-11-29). External expert review still pending (T8.2).

@@ -29,13 +29,15 @@ ethicsMd: |
 legalMd: |
   Scotland: red foxes are not specially protected for watching or photography. Some methods of taking foxes are controlled under the Wildlife and Countryside Act 1981, but ordinary photography does not need a NatureScot licence. Animal welfare law still protects wild animals from unnecessary suffering. Do not bait dens or cubs. Follow the Scottish Outdoor Access Code.
   This is not legal advice. Draft wording, to be checked before launch (PRD E8).
+reviewedBy: Arsalan Arshad
+reviewedAt: 2026-11-29T10:00:00.000Z
 ---
 
 ## Fieldcraft
 
 Dusk and dawn along field edges and quiet tracks. Red foxes are often nocturnal in busy areas — use available light and a long lens rather than lamps. Never bait dens or cubs for photographs.
 
-Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **low light** (dawn, dusk or night). Starting points only — expose for the subject and respect local light.
+Scene keys: **perched** (still / portrait), **flight** (moving — walking, running or climbing, not airborne), **low light** (dawn, dusk or night). Starting points only — expose for the subject and respect local light.
 
 ## Sources
 
@@ -43,4 +45,4 @@ Scene keys: **perched** (still / portrait), **flight** (moving / airborne), **lo
 - Wildlife and Countryside Act 1981: https://www.legislation.gov.uk/ukpga/1981/69
 - NatureScot — Licensing: wildlife photography in Scotland: https://www.nature.scot/guidance-licensing-wildlife-photography-scotland
 - IUCN Red List: _Vulpes vulpes_, Least Concern (via GBIF taxon 5219243)
-- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
+- Status: **reviewed** (owner sign-off, Arsalan Arshad, 2026-11-29). External expert review still pending (T8.2).

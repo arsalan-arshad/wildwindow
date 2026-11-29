@@ -1,5 +1,5 @@
 ---
-# slug: mountain-hare · region: scotland · status: draft (derived; no review stamps yet)
+# slug: mountain-hare · region: scotland · status: reviewed (derived from reviewedBy + reviewedAt). Owner sign-off 2026-11-29; external expert review still pending
 scientificName: Lepus timidus
 settings:
   perched:
@@ -34,6 +34,8 @@ ethicsMd: |
 legalMd: |
   Scotland: since 1 March 2021 the mountain hare has been on Schedule 5 of the Wildlife and Countryside Act 1981 (as amended) and is protected all year. It is an offence to intentionally or recklessly kill, injure or take one, or to disturb one while it is occupying a place it uses for shelter or protection. It is also listed on Annex V of the Habitats Directive (Habitats Regulations 1994). Follow the Scottish Outdoor Access Code.
   This is not legal advice. Draft wording, to be checked before launch (PRD E8).
+reviewedBy: Arsalan Arshad
+reviewedAt: 2026-11-29T10:00:00.000Z
 ---
 
 ## Fieldcraft
@@ -53,4 +55,4 @@ Scene keys: **perched** (in form), **flight** (running), **low light**. These ar
 - NatureScot — Mountain hare licensing, guidance for applicants (breeding season 1 Mar–31 Jul): https://www.nature.scot/doc/mountain-hare-licensing-guidance-applicants
 - Wildlife and Countryside Act 1981, Schedule 5 (Hare, mountain): https://www.legislation.gov.uk/ukpga/1981/69/schedule/5
 - IUCN Red List: _Lepus timidus_, Least Concern (via GBIF taxon 2436756)
-- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
+- Status: **reviewed** (owner sign-off, Arsalan Arshad, 2026-11-29). External expert review still pending (T8.2).

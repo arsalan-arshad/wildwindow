@@ -1,5 +1,5 @@
 ---
-# slug: hog-deer · region: sindh · status: draft (derived; no review stamps yet)
+# slug: hog-deer · region: sindh · status: reviewed (derived from reviewedBy + reviewedAt). Owner sign-off 2026-11-29; external expert review still pending
 scientificName: Axis porcinus
 settings:
   perched:
@@ -29,6 +29,8 @@ ethicsMd: |
 legalMd: |
   Sindh: hog deer (Axis porcinus) is a protected animal named on the First Schedule of the Sindh Wildlife Protection, Preservation, Conservation and Management Act 2020. Hunting, killing, capture and trade are not allowed. The species is also listed as Endangered on the IUCN Red List. Entering a notified protected area needs a Sindh Wildlife Department permit. The app does not show a fine-scale forecast, and forecasts are switched off from April to July.
   This is not legal advice. Draft wording, to be checked before launch (PRD E8).
+reviewedBy: Arsalan Arshad
+reviewedAt: 2026-11-29T10:00:00.000Z
 ---
 
 ## Fieldcraft
@@ -43,4 +45,4 @@ Scene keys: **perched** (still / portrait), **flight** (moving), **low light** (
 - Sindh Wildlife Protection, Preservation, Conservation and Management Act 2020 (Sindh Act No. XXIII of 2020), First Schedule (Hog Deer): https://www.pas.gov.pk/uploads/acts/Sindh%20Act%20No.XXIII%20of%202020.pdf
 - Sindh Wildlife Department: https://wildlife.sindh.gov.pk/
 - IUCN Red List: _Axis porcinus_, Endangered: https://www.iucnredlist.org/species/41784/22157664 (via GBIF taxon 5220128)
-- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
+- Status: **reviewed** (owner sign-off, Arsalan Arshad, 2026-11-29). External expert review still pending (T8.2).

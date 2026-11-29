@@ -1,5 +1,5 @@
 ---
-# slug: grey-seal · region: scotland · status: draft (derived; no review stamps yet)
+# slug: grey-seal · region: scotland · status: reviewed (derived from reviewedBy + reviewedAt). Owner sign-off 2026-11-29; external expert review still pending
 scientificName: Halichoerus grypus
 settings:
   perched:
@@ -32,6 +32,8 @@ ethicsMd: |
 legalMd: |
   Scotland: grey seals are protected under the Marine (Scotland) Act 2010. It is an offence to intentionally or recklessly kill, injure or take a seal at any time. Under s.117 it is also an offence to intentionally or recklessly harass a seal at a designated haul-out site (Protection of Seals (Designation of Haul-Out Sites) (Scotland) Order 2014, 194 sites). Treat every haul-out as if it were designated. Follow NatureScot's Scottish Marine Wildlife Watching Code and the Scottish Outdoor Access Code. NatureScot guidance on protected seals is linked below.
   This is not legal advice. Draft wording, to be checked before launch (PRD E8).
+reviewedBy: Arsalan Arshad
+reviewedAt: 2026-11-29T10:00:00.000Z
 ---
 
 ## Fieldcraft
@@ -52,4 +54,4 @@ Scene keys: **perched** (hauled out), **flight** (swimming), **low light**. Thes
 - Protection of Seals (Designation of Haul-Out Sites) (Scotland) Order 2014: https://www.legislation.gov.uk/ssi/2014/185
 - Scottish Marine Wildlife Watching Code (NatureScot): https://www.nature.scot/professional-advice/land-and-sea-management/managing-coasts-and-seas/scottish-marine-wildlife-watching-code
 - IUCN Red List: _Halichoerus grypus_, Least Concern (via GBIF taxon 2434806)
-- Status: **draft**. Needs review by Arsalan and an expert photographer (T8.2)
+- Status: **reviewed** (owner sign-off, Arsalan Arshad, 2026-11-29). External expert review still pending (T8.2).

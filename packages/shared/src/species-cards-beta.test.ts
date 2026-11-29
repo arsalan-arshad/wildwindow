@@ -1,5 +1,5 @@
 /**
- * T8.2: every beta taxon×region has a draft field card under data/species-cards/.
+ * T8.2: every beta taxon×region has a field card under data/species-cards/.
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,8 +24,8 @@ function slugifyCommonName(name: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-describe('T8.2 draft field cards (data/species-cards)', () => {
-  it('loads a card for every beta species × region as draft with required scenes', async () => {
+describe('T8.2 field cards (data/species-cards)', () => {
+  it('loads a card for every beta species × region as owner-reviewed with required scenes', async () => {
     const { betaSpecies } = validateDataDir(dataDir);
     const cards = await loadSpeciesCardsFromDir(cardsRoot);
 
@@ -42,9 +42,9 @@ describe('T8.2 draft field cards (data/species-cards)', () => {
         if (card === undefined) {
           continue;
         }
-        expect(card.status).toBe('draft');
-        expect(card.reviewedBy).toBeNull();
-        expect(card.reviewedAt).toBeNull();
+        expect(card.status).toBe('reviewed');
+        expect(card.reviewedBy).toBe('Arsalan Arshad');
+        expect(card.reviewedAt).toBe('2026-11-29T10:00:00.000Z');
         expect(card.ethicsMd).toBeTruthy();
         expect(card.legalMd).toBeTruthy();
         expect(card.bodyMd).toMatch(/## Fieldcraft/i);
@@ -73,13 +73,15 @@ describe('T8.2 draft field cards (data/species-cards)', () => {
     }
 
     expect(cards.length).toBe(expectedKeys.length);
-    expect(cards.every((card) => card.status === 'draft')).toBe(true);
+    expect(cards.every((card) => card.status === 'reviewed')).toBe(true);
   });
 
-  it('lists only draft cards when none are reviewed (T8.2 list script contract)', async () => {
+  it('has no remaining draft cards after owner review (T8.2 list script contract)', async () => {
     const cards = await loadSpeciesCardsFromDir(cardsRoot);
     const drafts = cards.filter((card) => card.status === 'draft');
-    expect(drafts.length).toBe(cards.length);
-    expect(drafts.length).toBeGreaterThan(0);
+    const reviewed = cards.filter((card) => card.status === 'reviewed');
+    expect(drafts.length).toBe(0);
+    expect(reviewed.length).toBe(cards.length);
+    expect(reviewed.length).toBeGreaterThan(0);
   });
 });
