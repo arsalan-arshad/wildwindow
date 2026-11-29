@@ -40,6 +40,11 @@ COPY --from=build /app/apps/worker/package.json ./apps/worker/package.json
 COPY --from=build /app/package.json ./package.json
 # beta-species.yaml (and friends) for gbif:request defaults (paths.ts → /app/data).
 COPY data ./data
+# Non-root `ww` must be able to mkdir/write GBIF zips under data/downloads
+# (defaultDownloadDir → /app/data/downloads) and reports. COPY leaves /app/data
+# root-owned; without this, ingest:pipeline hits EACCES on Railway cron.
+RUN mkdir -p data/downloads reports \
+  && chown -R ww:ww data reports
 USER ww
 WORKDIR /app/apps/worker
 # Default smoke command; override on Railway for one-off jobs / cron.
