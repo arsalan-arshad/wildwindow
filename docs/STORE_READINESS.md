@@ -105,6 +105,7 @@ Firebase is **identity only**; product data lives in Postgres (`docs/ARCHITECTUR
 | API init | When `POSTHOG_KEY` set; `distinctId: 'api-server'` only | `apps/api/src/observability/analytics.ts` |
 | `identify` / email to PostHog | **Not called** in app code (no `posthog.identify`) | Repo search: only API `distinctId: 'api-server'` |
 | Allowlisted events | `forecast_viewed`, `species_viewed`, `waitlist_submitted`, `onboarding_completed`, `challenge_viewed`, `share_card_created` — properties limited (e.g. `taxonId`, `tier`, `region`); cells / lat/lng dropped | `ANALYTICS_EVENT_ALLOWLIST` in `packages/shared/src/analytics.ts` |
+| Events fired today | Mobile: `forecast_viewed`. Web: `waitlist_submitted`. API `trackApiEvent` has **no live call sites** yet | Capture sites under `apps/mobile` / `apps/web`; `apps/api/src/observability/analytics.ts` |
 | Opt-out UI | Not a separate settings toggle in MVP; disabled when keys unset | Env-gated init |
 
 ### 3.6 Crash / diagnostics (Sentry)
@@ -128,7 +129,10 @@ Firebase is **identity only**; product data lives in Postgres (`docs/ARCHITECTUR
 | Action | Behaviour | Code paths |
 | ------ | --------- | ---------- |
 | Export | JSON of user, watchlist, logbook (incl. decrypted owner exact points), challenge entries + signed photo URLs | `apps/api/src/me/account.service.ts` `exportData`; mobile Profile (T6.12) |
-| Delete | Soft-delete (`deletedAt`); hard purge after 30 days via worker | `account.service.ts` `softDelete` (`ACCOUNT_PURGE_AFTER_DAYS = 30`); worker `purge-deleted` |
+| Soft-delete | `DELETE /v1/me` sets `deletedAt`; soft-deleted UIDs rejected at token upsert | `account.service.ts` `softDelete` (`ACCOUNT_PURGE_AFTER_DAYS = 30`); `users.service.ts` |
+| Hard purge (30 days) | Worker deletes challenge/logbook/watchlist/entitlements rows, nulls audit actor, deletes `app.users`, deletes photo objects + `exports/{userId}/` | `apps/worker/src/purge-deleted.ts` |
+| Firebase Auth identity | **Not** deleted by purge — no `admin.auth().deleteUser` call | Gap for 🧑 ops / future cleanup |
+| Waitlist rows | **Not** tied to `app.users`; account purge does **not** remove waitlist email | Waitlist delete remains email-to-support (or admin CSV ops) |
 
 ### 3.9 Data we do **not** collect (MVP)
 
@@ -169,7 +173,7 @@ Map console “data types” to the inventory above. Purposes are **App Function
 | ------------- | ------------ | ----------- |
 | Does the app collect or share user data? | **Yes** — collect | Inventory §3 |
 | Is all data encrypted in transit? | **Yes** (HTTPS to API / Firebase / PostHog EU / Sentry) | Clients talk to Nest `/v1` over TLS in deployed envs |
-| Can users request deletion? | **Yes** — in-app delete + export | `DELETE /v1/me`, Profile S-16 |
+| Can users request deletion? | **Yes** — in-app soft-delete + 30-day hard purge of app DB/objects + export. **Caveat:** Firebase Auth account and waitlist rows are not removed by that purge today | `DELETE /v1/me`; `purge-deleted.ts`; §3.8 |
 | Location — approximate | Collected, **not shared** with other companies for advertising; used for app functionality | Cell-based areas |
 | Location — precise | Collected **only** as optional owner private logbook field; encrypted at rest; **not shared** publicly | `LOGBOOK_ENC_KEY` / `exact_point_enc` |
 | Personal info — email, name | Collected; account / waitlist | Firebase + Postgres |
@@ -218,6 +222,8 @@ Items called out by T9.9 and ARCHITECTURE §3.1. Agents must not enable a source
 6. Keep eBird off until Cornell written permission + `EBIRD_PERMISSION_REF`.
 7. EAS production build + App Store / Play **submit** (`docs/EAS.md`) — out of scope for agents.
 8. Optional: declare Precise Location on Apple nutrition labels if owner exact-point ships to external testers.
+9. Ops gap: wire Firebase Auth `deleteUser` (and decide waitlist handling) into account purge, or document a manual Console cleanup step for beta.
+10. Keep `/privacy` deletion/export copy aligned with shipped T5.14 / T6.12 (see legal review).
 
 ---
 
