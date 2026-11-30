@@ -14,16 +14,13 @@ export function SiteHeader() {
           <span>WildWindow</span>
         </Link>
         <nav aria-label="Primary" className="flex items-center gap-4 text-sm text-ink sm:gap-5">
-          <Link href="/no-pin" className="hidden hover:text-forest-600 transition-colors sm:inline">
+          <Link href="/no-pin" className="hidden transition-colors hover:text-forest-600 sm:inline">
             No-Pin
           </Link>
-          <Link href="/privacy" className="hover:text-forest-600 transition-colors">
+          <Link href="/privacy" className="transition-colors hover:text-forest-600">
             Privacy
           </Link>
-          <Link
-            href="/waitlist"
-            className="rounded-md bg-gold px-3.5 py-2 font-semibold text-forest-950 transition hover:brightness-105"
-          >
+          <Link href="/waitlist" className="btn btn-accent btn-sm">
             Waitlist
           </Link>
         </nav>

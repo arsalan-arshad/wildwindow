@@ -119,8 +119,11 @@ export function ModerationQueue({ apiClient: injected }: ModerationQueueProps = 
   }
 
   return (
-    <section className="space-y-4" aria-labelledby="moderation-queue-heading">
-      <h2 id="moderation-queue-heading" className="font-display text-2xl text-ink">
+    <section
+      className="space-y-4 border-t border-forest-800/10 pt-8"
+      aria-labelledby="moderation-queue-heading"
+    >
+      <h2 id="moderation-queue-heading" className="ui-section-title">
         Moderation queue
       </h2>
       <p className="text-sm text-ink-muted">
@@ -130,7 +133,7 @@ export function ModerationQueue({ apiClient: injected }: ModerationQueueProps = 
 
       <div className="flex flex-wrap items-end gap-3">
         <label className="text-sm">
-          <span className="text-ink-muted">Status</span>
+          <span className="font-medium text-ink-muted">Status</span>
           <select
             value={statusFilter}
             onChange={(e) => {
@@ -144,7 +147,7 @@ export function ModerationQueue({ apiClient: injected }: ModerationQueueProps = 
                 setStatusFilter(parsed.data);
               }
             }}
-            className="ml-2 rounded border border-forest-800/20 bg-paper px-2 py-1"
+            className="ui-input ui-input-sm ml-2"
             aria-label="Filter by moderation status"
           >
             {STATUS_FILTERS.map((option) => (
@@ -160,26 +163,33 @@ export function ModerationQueue({ apiClient: injected }: ModerationQueueProps = 
           onClick={() => {
             void load();
           }}
-          className="rounded border border-forest-800/30 px-3 py-1 text-sm text-forest-800 disabled:opacity-60"
+          className="btn btn-secondary btn-sm"
         >
           {loading ? 'Loading…' : 'Refresh'}
         </button>
       </div>
 
       {error !== null ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="ui-alert ui-alert-error">
           {error}
         </p>
       ) : null}
       {message !== null ? (
-        <p role="status" className="text-sm text-forest-600">
+        <p role="status" className="ui-alert ui-alert-success">
           {message}
         </p>
       ) : null}
 
       {entries.length === 0 && !loading ? (
-        <p className="text-sm text-ink-muted" data-testid="moderation-empty">
+        <p className="ui-empty" data-testid="moderation-empty">
           Queue is empty for this filter.
+        </p>
+      ) : null}
+
+      {loading && entries.length === 0 ? (
+        <p className="ui-loading" role="status">
+          <span className="ui-loading-dot" aria-hidden />
+          Loading moderation queue…
         </p>
       ) : null}
 
@@ -188,20 +198,14 @@ export function ModerationQueue({ apiClient: injected }: ModerationQueueProps = 
           const busy = busyId === entry.id;
           const draft = rejectDrafts[entry.id] ?? '';
           return (
-            <li
-              key={entry.id}
-              className="rounded-lg border border-forest-800/15 bg-mist/40 p-4"
-              data-testid={`moderation-entry-${entry.id}`}
-            >
+            <li key={entry.id} className="ui-panel" data-testid={`moderation-entry-${entry.id}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="font-display text-lg text-ink">
                   Entry {entry.id} · {entry.challengeSlug}
                 </h3>
-                <span className="text-sm uppercase tracking-wide text-ink-muted">
-                  {entry.status}
-                </span>
+                <span className="ui-chip">{entry.status}</span>
               </div>
-              <dl className="mt-2 grid gap-1 text-sm text-ink-muted sm:grid-cols-2">
+              <dl className="mt-3 grid gap-1.5 text-sm text-ink-muted sm:grid-cols-2">
                 <div>
                   <dt className="inline font-medium text-ink">Place: </dt>
                   <dd className="inline">
@@ -229,16 +233,16 @@ export function ModerationQueue({ apiClient: injected }: ModerationQueueProps = 
               </dl>
 
               {entry.status === 'pending' ? (
-                <div className="mt-4 space-y-3">
+                <div className="mt-4 space-y-3 border-t border-forest-800/10 pt-4">
                   <label className="block text-sm">
-                    <span className="text-ink-muted">Reject reason</span>
+                    <span className="font-medium text-ink-muted">Reject reason</span>
                     <textarea
                       value={draft}
                       onChange={(e) => {
                         setRejectReason(entry.id, e.target.value);
                       }}
                       rows={2}
-                      className="mt-1 w-full rounded border border-forest-800/20 bg-paper px-3 py-2"
+                      className="ui-textarea mt-1.5"
                       placeholder="Required when rejecting"
                       aria-label={`Reject reason for entry ${entry.id}`}
                     />
@@ -250,7 +254,7 @@ export function ModerationQueue({ apiClient: injected }: ModerationQueueProps = 
                       onClick={() => {
                         void moderate(entry, 'approved');
                       }}
-                      className="rounded bg-forest-800 px-4 py-2 text-sm font-medium text-mist disabled:opacity-60"
+                      className="btn btn-primary btn-sm"
                     >
                       {busy ? 'Working…' : 'Approve'}
                     </button>
@@ -260,7 +264,7 @@ export function ModerationQueue({ apiClient: injected }: ModerationQueueProps = 
                       onClick={() => {
                         void moderate(entry, 'rejected');
                       }}
-                      className="rounded border border-danger/40 px-4 py-2 text-sm font-medium text-danger disabled:opacity-60"
+                      className="btn btn-danger btn-sm"
                     >
                       Reject
                     </button>

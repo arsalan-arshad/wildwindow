@@ -28,7 +28,8 @@ export function AdminGate({ children, forbiddenRedirectTo = '/' }: AdminGateProp
 
   if (adminAccess === 'loading') {
     return (
-      <p className="text-ink-muted" role="status">
+      <p className="ui-loading" role="status">
+        <span className="ui-loading-dot" aria-hidden />
         Checking admin access…
       </p>
     );
@@ -44,7 +45,8 @@ export function AdminGate({ children, forbiddenRedirectTo = '/' }: AdminGateProp
 
   if (adminAccess === 'forbidden') {
     return (
-      <p className="text-ink-muted" role="status">
+      <p className="ui-loading" role="status">
+        <span className="ui-loading-dot" aria-hidden />
         Redirecting — admin role required…
       </p>
     );
@@ -54,17 +56,20 @@ export function AdminGate({ children, forbiddenRedirectTo = '/' }: AdminGateProp
     adminAccess === 'reviewer' ? `reviewer (${adminSession?.reviewerRegion ?? 'region'})` : 'admin';
 
   return (
-    <div className="space-y-6">
+    <div className="admin-shell space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-forest-800/10 pb-4">
-        <p className="text-sm text-ink-muted">
-          Signed in as {user?.email ?? user?.displayName ?? roleLabel} · {roleLabel}
-        </p>
+        <div>
+          <p className="text-sm text-ink">
+            Signed in as {user?.email ?? user?.displayName ?? roleLabel}
+          </p>
+          <p className="mt-0.5 text-sm text-ink-muted">{roleLabel}</p>
+        </div>
         <button
           type="button"
           onClick={() => {
             void signOut();
           }}
-          className="text-sm text-forest-600 underline-offset-2 hover:underline"
+          className="btn btn-ghost"
         >
           Sign out
         </button>
