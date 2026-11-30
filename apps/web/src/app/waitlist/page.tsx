@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function WaitlistPage() {
   return (
-    <main className="bg-paper">
+    <main className="bg-transparent">
       {/*
         One HTML banner composition only. Do not underlay assets/marketing/waitlist-banner.png —
         that pack graphic ships its own headlines/CTAs and stacks under this copy (WPO-106).
@@ -24,7 +24,10 @@ export default function WaitlistPage() {
           aria-hidden
         />
         <div className="relative mx-auto max-w-3xl px-5 pb-16 pt-16 sm:px-8">
-          <h1 className="font-[family-name:var(--font-fraunces)] text-4xl text-paper sm:text-5xl">
+          <p className="text-sm font-semibold uppercase tracking-[0.12em] text-gold-soft">
+            WildWindow
+          </p>
+          <h1 className="mt-3 font-[family-name:var(--font-fraunces)] text-4xl text-paper sm:text-5xl">
             Join the WildWindow waitlist
           </h1>
           <p className="mt-4 max-w-xl text-lg text-paper/85">
@@ -34,7 +37,9 @@ export default function WaitlistPage() {
       </div>
 
       <div className="mx-auto max-w-xl px-5 py-14 sm:px-8">
-        <WaitlistForm source="waitlist" />
+        <div className="ui-panel">
+          <WaitlistForm source="waitlist" />
+        </div>
       </div>
     </main>
   );

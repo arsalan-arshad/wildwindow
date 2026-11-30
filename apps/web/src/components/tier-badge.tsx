@@ -15,10 +15,7 @@ export type TierBadgeProps = {
 
 export function TierBadge({ tier }: TierBadgeProps) {
   return (
-    <span
-      className="inline-flex items-center rounded-md border border-forest-800/15 bg-mist px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-forest-800"
-      data-testid="tier-badge"
-    >
+    <span className="ui-chip" data-testid="tier-badge">
       {TIER_LABELS[tier]}
     </span>
   );

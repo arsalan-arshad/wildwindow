@@ -40,7 +40,8 @@ export function AttributionsLoader() {
 
   if (state.status === 'loading') {
     return (
-      <p className="text-ink-muted" role="status">
+      <p className="ui-loading" role="status">
+        <span className="ui-loading-dot" aria-hidden />
         Loading attributions…
       </p>
     );
@@ -48,7 +49,7 @@ export function AttributionsLoader() {
 
   if (state.status === 'error') {
     return (
-      <p className="text-danger" role="alert">
+      <p className="ui-alert ui-alert-error" role="alert">
         {state.message}
       </p>
     );

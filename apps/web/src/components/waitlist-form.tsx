@@ -100,10 +100,7 @@ export function WaitlistForm({ source = 'waitlist' }: WaitlistFormProps) {
 
   if (status === 'success') {
     return (
-      <div
-        role="status"
-        className="rounded-xl border border-forest-600/20 bg-mist px-5 py-6 text-ink"
-      >
+      <div role="status" className="ui-panel border-forest-600/20 bg-success-soft/60 text-ink">
         <p className="font-[family-name:var(--font-fraunces)] text-2xl text-forest-800">
           You’re on the list.
         </p>
@@ -125,7 +122,7 @@ export function WaitlistForm({ source = 'waitlist' }: WaitlistFormProps) {
             type="email"
             required
             autoComplete="email"
-            className="mt-1.5 w-full rounded-md border border-forest-800/20 bg-paper px-3 py-2.5 text-ink outline-none ring-gold focus:ring-2"
+            className="ui-input mt-1.5"
           />
         </label>
 
@@ -133,21 +130,12 @@ export function WaitlistForm({ source = 'waitlist' }: WaitlistFormProps) {
           <span className="text-sm font-medium text-ink">
             Name <span className="font-normal text-ink-muted">(optional)</span>
           </span>
-          <input
-            name="name"
-            type="text"
-            autoComplete="name"
-            className="mt-1.5 w-full rounded-md border border-forest-800/20 bg-paper px-3 py-2.5 text-ink outline-none ring-gold focus:ring-2"
-          />
+          <input name="name" type="text" autoComplete="name" className="ui-input mt-1.5" />
         </label>
 
         <label className="block">
           <span className="text-sm font-medium text-ink">Region</span>
-          <select
-            name="regionSlug"
-            defaultValue=""
-            className="mt-1.5 w-full rounded-md border border-forest-800/20 bg-paper px-3 py-2.5 text-ink outline-none ring-gold focus:ring-2"
-          >
+          <select name="regionSlug" defaultValue="" className="ui-input mt-1.5">
             <option value="">Select…</option>
             {REGIONS.map((region) => (
               <option key={region.value} value={region.value}>
@@ -159,11 +147,7 @@ export function WaitlistForm({ source = 'waitlist' }: WaitlistFormProps) {
 
         <label className="block">
           <span className="text-sm font-medium text-ink">Role</span>
-          <select
-            name="role"
-            defaultValue=""
-            className="mt-1.5 w-full rounded-md border border-forest-800/20 bg-paper px-3 py-2.5 text-ink outline-none ring-gold focus:ring-2"
-          >
+          <select name="role" defaultValue="" className="ui-input mt-1.5">
             <option value="">Select…</option>
             {ROLES.map((role) => (
               <option key={role.value} value={role.value}>
@@ -175,11 +159,7 @@ export function WaitlistForm({ source = 'waitlist' }: WaitlistFormProps) {
 
         <label className="block sm:col-span-2">
           <span className="text-sm font-medium text-ink">Platform</span>
-          <select
-            name="platform"
-            defaultValue=""
-            className="mt-1.5 w-full rounded-md border border-forest-800/20 bg-paper px-3 py-2.5 text-ink outline-none ring-gold focus:ring-2"
-          >
+          <select name="platform" defaultValue="" className="ui-input mt-1.5">
             <option value="">Select…</option>
             {PLATFORMS.map((platform) => (
               <option key={platform.value} value={platform.value}>
@@ -193,12 +173,7 @@ export function WaitlistForm({ source = 'waitlist' }: WaitlistFormProps) {
           <span className="text-sm font-medium text-ink">
             Favourite species <span className="font-normal text-ink-muted">(optional)</span>
           </span>
-          <input
-            name="favouriteSpecies"
-            type="text"
-            maxLength={200}
-            className="mt-1.5 w-full rounded-md border border-forest-800/20 bg-paper px-3 py-2.5 text-ink outline-none ring-gold focus:ring-2"
-          />
+          <input name="favouriteSpecies" type="text" maxLength={200} className="ui-input mt-1.5" />
         </label>
       </div>
 
@@ -229,16 +204,12 @@ export function WaitlistForm({ source = 'waitlist' }: WaitlistFormProps) {
       </label>
 
       {errorMessage !== null ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="ui-alert ui-alert-error">
           {errorMessage}
         </p>
       ) : null}
 
-      <button
-        type="submit"
-        disabled={status === 'submitting'}
-        className="rounded-md bg-gold px-5 py-3 font-semibold text-forest-950 transition hover:brightness-105 disabled:cursor-wait disabled:opacity-70"
-      >
+      <button type="submit" disabled={status === 'submitting'} className="btn btn-accent">
         {status === 'submitting' ? 'Joining…' : 'Join the waitlist'}
       </button>
     </form>

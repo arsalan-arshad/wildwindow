@@ -159,8 +159,11 @@ export function TierLockoutEditor({
   }
 
   return (
-    <section className="space-y-4" aria-labelledby="tier-editor-heading">
-      <h2 id="tier-editor-heading" className="font-display text-2xl text-ink">
+    <section
+      className="space-y-4 border-t border-forest-800/10 pt-8"
+      aria-labelledby="tier-editor-heading"
+    >
+      <h2 id="tier-editor-heading" className="ui-section-title">
         Tier and lockout editor
       </h2>
       <p className="text-sm text-ink-muted">
@@ -168,9 +171,9 @@ export function TierLockoutEditor({
         requires confirmation.
       </p>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap items-end gap-3">
         <label className="text-sm">
-          <span className="text-ink-muted">Region</span>
+          <span className="font-medium text-ink-muted">Region</span>
           <select
             value={region}
             onChange={(e) => {
@@ -179,7 +182,7 @@ export function TierLockoutEditor({
                 setRegion(parsed.data);
               }
             }}
-            className="ml-2 rounded border border-forest-800/20 bg-paper px-2 py-1"
+            className="ui-input ui-input-sm ml-2"
           >
             {REGIONS.map((r) => (
               <option key={r.value} value={r.value}>
@@ -189,7 +192,7 @@ export function TierLockoutEditor({
           </select>
         </label>
         <label className="text-sm">
-          <span className="text-ink-muted">Taxon id</span>
+          <span className="font-medium text-ink-muted">Taxon id</span>
           <input
             value={taxonId}
             onChange={(e) => {
@@ -197,7 +200,7 @@ export function TierLockoutEditor({
             }}
             inputMode="numeric"
             placeholder="e.g. 2433409"
-            className="ml-2 w-36 rounded border border-forest-800/20 bg-paper px-2 py-1"
+            className="ui-input ui-input-sm ml-2 w-36"
           />
         </label>
         <button
@@ -206,19 +209,19 @@ export function TierLockoutEditor({
           onClick={() => {
             void load();
           }}
-          className="rounded border border-forest-800/30 px-3 py-1 text-sm text-forest-800 disabled:opacity-60"
+          className="btn btn-secondary btn-sm"
         >
           Load
         </button>
       </div>
 
       {error !== null ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="ui-alert ui-alert-error">
           {error}
         </p>
       ) : null}
       {message !== null ? (
-        <p role="status" className="text-sm text-forest-600">
+        <p role="status" className="ui-alert ui-alert-success">
           {message}
         </p>
       ) : null}
@@ -228,17 +231,18 @@ export function TierLockoutEditor({
           onSubmit={(e) => {
             void onSave(e);
           }}
-          className="space-y-4"
+          className="ui-panel-muted space-y-4"
         >
           <p className="text-sm text-ink-muted">
-            Review status: <span className="text-ink">{current.reviewStatus ?? 'pending'}</span>
+            Review status:{' '}
+            <span className="font-medium text-ink">{current.reviewStatus ?? 'pending'}</span>
             {current.reviewComment !== null && current.reviewComment.length > 0
               ? ` — ${current.reviewComment}`
               : ''}
           </p>
 
-          <label className="block text-sm">
-            <span className="text-ink-muted">Tier</span>
+          <label className="text-sm">
+            <span className="font-medium text-ink-muted">Tier</span>
             <select
               value={tier}
               onChange={(e) => {
@@ -247,7 +251,7 @@ export function TierLockoutEditor({
                   setTier(parsed.data);
                 }
               }}
-              className="ml-2 rounded border border-forest-800/20 bg-paper px-2 py-1"
+              className="ui-input ui-input-sm ml-2"
             >
               {TIER_OPTIONS.map((t) => (
                 <option key={t} value={t}>
@@ -258,12 +262,12 @@ export function TierLockoutEditor({
           </label>
 
           <fieldset>
-            <legend className="text-sm text-ink-muted">Lockout months</legend>
+            <legend className="text-sm font-medium text-ink-muted">Lockout months</legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {Array.from({ length: 12 }, (_, i) => i + 1).map((month) => (
                 <label
                   key={month}
-                  className="inline-flex items-center gap-1 rounded border border-forest-800/15 px-2 py-1 text-sm"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-forest-800/15 bg-surface px-2.5 py-1.5 text-sm"
                 >
                   <input
                     type="checkbox"
@@ -279,33 +283,25 @@ export function TierLockoutEditor({
           </fieldset>
 
           <label className="block text-sm">
-            <span className="text-ink-muted">Reviewer (optional override)</span>
+            <span className="font-medium text-ink-muted">Reviewer (optional override)</span>
             <input
               value={reviewer}
               onChange={(e) => {
                 setReviewer(e.target.value);
               }}
-              className="mt-1 w-full max-w-md rounded border border-forest-800/20 bg-paper px-3 py-2"
+              className="ui-input mt-1.5 max-w-md"
               placeholder="Defaults to signed-in admin label"
             />
           </label>
 
-          <button
-            type="submit"
-            disabled={busy}
-            className="rounded bg-forest-800 px-4 py-2 text-sm font-medium text-mist disabled:opacity-60"
-          >
+          <button type="submit" disabled={busy} className="btn btn-primary btn-sm">
             {busy ? 'Saving…' : 'Save tier'}
           </button>
         </form>
       ) : null}
 
       {auditEntry !== null ? (
-        <aside
-          aria-label="Audit entry"
-          className="rounded-lg border border-forest-800/20 bg-mist/50 p-4 text-sm"
-          data-testid="tier-audit-entry"
-        >
+        <aside aria-label="Audit entry" className="ui-panel text-sm" data-testid="tier-audit-entry">
           <h3 className="font-display text-lg text-ink">Audit entry</h3>
           <dl className="mt-2 grid gap-1 text-ink-muted">
             <div>

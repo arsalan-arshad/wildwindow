@@ -148,9 +148,7 @@ export function ChallengeGallery({ slug, countryCounts, loadEntries }: Challenge
                 setCountry(tab.id);
               }}
               className={
-                selected
-                  ? 'rounded-md bg-forest-800 px-3.5 py-2 text-sm font-semibold text-paper'
-                  : 'rounded-md border border-forest-800/15 bg-mist/40 px-3.5 py-2 text-sm font-medium text-ink-muted transition hover:border-forest-600 hover:text-forest-600'
+                selected ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm text-ink-muted'
               }
             >
               {tab.label}
@@ -160,19 +158,20 @@ export function ChallengeGallery({ slug, countryCounts, loadEntries }: Challenge
       </div>
 
       {loadState.status === 'loading' ? (
-        <p className="text-ink-muted" role="status" data-testid="challenge-gallery-loading">
+        <p className="ui-loading" role="status" data-testid="challenge-gallery-loading">
+          <span className="ui-loading-dot" aria-hidden />
           Loading entries…
         </p>
       ) : null}
 
       {loadState.status === 'error' ? (
-        <p className="text-danger" role="alert" data-testid="challenge-gallery-error">
+        <p className="ui-alert ui-alert-error" role="alert" data-testid="challenge-gallery-error">
           {loadState.message}
         </p>
       ) : null}
 
       {loadState.status === 'ok' && entries.length === 0 ? (
-        <p className="text-ink-muted" role="status" data-testid="challenge-gallery-empty">
+        <p className="ui-empty" role="status" data-testid="challenge-gallery-empty">
           No published entries for this filter yet.
         </p>
       ) : null}
@@ -183,7 +182,7 @@ export function ChallengeGallery({ slug, countryCounts, loadEntries }: Challenge
             <li
               key={entry.id}
               data-testid={`challenge-gallery-item-${entry.id}`}
-              className="overflow-hidden rounded-lg border border-forest-800/10 bg-mist/30"
+              className="overflow-hidden rounded-[var(--radius-panel)] border border-[var(--color-border)] bg-surface shadow-[var(--shadow-panel)]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- signed CDN URLs; sizes vary */}
               <img
@@ -220,7 +219,7 @@ export function ChallengeGallery({ slug, countryCounts, loadEntries }: Challenge
               void onLoadMore();
             }}
             disabled={loadingMore}
-            className="rounded-md border border-forest-800/20 px-5 py-2.5 text-sm font-semibold text-forest-600 transition hover:border-forest-600 disabled:opacity-60"
+            className="btn btn-secondary"
           >
             {loadingMore ? 'Loading…' : 'Load more'}
           </button>

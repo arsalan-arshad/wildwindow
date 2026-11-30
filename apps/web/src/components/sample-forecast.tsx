@@ -65,10 +65,10 @@ export function SampleForecast() {
     <aside
       ref={rootRef}
       aria-label="Sample forecast"
-      className="w-full max-w-sm rounded-2xl border border-paper/20 bg-paper/95 p-5 text-ink shadow-[var(--shadow-soft)] backdrop-blur-sm"
+      className="w-full max-w-sm rounded-2xl border border-white/25 bg-surface/95 p-5 text-ink shadow-[var(--shadow-soft)] backdrop-blur-sm"
     >
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-forest-600">Sample</p>
-      <p className="mt-1 text-sm text-ink-muted">Not a live forecast</p>
+      <p className="ui-chip">Sample</p>
+      <p className="mt-2 text-sm text-ink-muted">Not a live forecast</p>
       <h2 className="mt-4 font-[family-name:var(--font-fraunces)] text-2xl leading-tight text-forest-800">
         Common kingfisher
       </h2>
@@ -81,7 +81,7 @@ export function SampleForecast() {
           {score}
           <span className="text-2xl text-ink-muted">/100</span>
         </p>
-        <p className="mb-1 rounded-md bg-gold-soft px-2 py-1 text-sm font-semibold text-forest-800">
+        <p className="mb-1 rounded-md bg-gold-soft px-2.5 py-1 text-sm font-semibold text-forest-800">
           High
         </p>
       </div>
@@ -99,9 +99,9 @@ export function SampleForecast() {
       </dl>
 
       <ul className="mt-5 flex flex-wrap gap-2 text-xs text-ink-muted">
-        <li className="rounded-md border border-forest-800/15 px-2 py-1">Season</li>
-        <li className="rounded-md border border-forest-800/15 px-2 py-1">Light</li>
-        <li className="rounded-md border border-forest-800/15 px-2 py-1">Weather</li>
+        <li className="rounded-md border border-forest-800/15 bg-mist/70 px-2.5 py-1">Season</li>
+        <li className="rounded-md border border-forest-800/15 bg-mist/70 px-2.5 py-1">Light</li>
+        <li className="rounded-md border border-forest-800/15 bg-mist/70 px-2.5 py-1">Weather</li>
       </ul>
     </aside>
   );
