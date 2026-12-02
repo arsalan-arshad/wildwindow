@@ -58,3 +58,19 @@ export function watchlistLimitError(limit: number): ApiHttpException {
 export function conflictError(code: string, message: string): ApiHttpException {
   return new ApiHttpException(HttpStatus.CONFLICT, { code, message });
 }
+
+/** Sign in with Apple authorization code was invalid/expired; the app should re-prompt. */
+export function appleAuthCodeInvalidError(): ApiHttpException {
+  return new ApiHttpException(HttpStatus.BAD_REQUEST, {
+    code: 'APPLE_AUTH_CODE_INVALID',
+    message: 'Sign in with Apple authorization expired. Try again.',
+  });
+}
+
+/** Apple token revocation failed; the account is left untouched so delete can be retried. */
+export function appleRevokeFailedError(): ApiHttpException {
+  return new ApiHttpException(HttpStatus.BAD_GATEWAY, {
+    code: 'APPLE_REVOKE_FAILED',
+    message: 'Could not revoke Sign in with Apple. Your account was not deleted; try again.',
+  });
+}

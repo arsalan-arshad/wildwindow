@@ -29,6 +29,8 @@ import { AppModule } from '../app.module.js';
 import { FIREBASE_TOKEN_VERIFIER, type FirebaseTokenVerifier } from '../auth/token-verifier.js';
 import { apiNestOptions } from '../bootstrap.js';
 
+import { APPLE_REVOKE_CLIENT, AppleRevokeError, type AppleRevokeClient } from './apple-revoke.js';
+
 const DATABASE_URL =
   process.env['DATABASE_URL'] ?? 'postgresql://postgres:postgres@localhost:5432/wildwindow';
 const API_PASSWORD = process.env['WW_API_DB_PASSWORD'] ?? 'ww_api_test_password';
@@ -47,6 +49,16 @@ class MockTokenVerifier implements FirebaseTokenVerifier {
       return Promise.reject(new Error('invalid token'));
     }
     return Promise.resolve(hit);
+  }
+}
+
+class FakeAppleRevokeClient implements AppleRevokeClient {
+  readonly codes: string[] = [];
+  failure: AppleRevokeError | null = null;
+
+  revokeWithAuthorizationCode(authorizationCode: string): Promise<void> {
+    this.codes.push(authorizationCode);
+    return this.failure === null ? Promise.resolve() : Promise.reject(this.failure);
   }
 }
 
@@ -75,6 +87,7 @@ describe('T5.14 Account deletion and export (API)', () => {
   let previousEnv: Record<string, string | undefined>;
   let storageRoot: string;
   const mockVerifier = new MockTokenVerifier();
+  const appleRevoke = new FakeAppleRevokeClient();
   let taxonId: number | undefined;
   let challengeId: number | undefined;
 
@@ -158,6 +171,8 @@ describe('T5.14 Account deletion and export (API)', () => {
     })
       .overrideProvider(FIREBASE_TOKEN_VERIFIER)
       .useValue(mockVerifier)
+      .overrideProvider(APPLE_REVOKE_CLIENT)
+      .useValue(appleRevoke)
       .compile();
 
     app = moduleRef.createNestApplication(apiNestOptions());
@@ -165,6 +180,8 @@ describe('T5.14 Account deletion and export (API)', () => {
   });
 
   beforeEach(async () => {
+    appleRevoke.codes.length = 0;
+    appleRevoke.failure = null;
     const { db, pool } = createDb({
       connectionString: roleConnectionUrl(DATABASE_URL, 'ww_api', API_PASSWORD),
     });
@@ -350,6 +367,62 @@ describe('T5.14 Account deletion and export (API)', () => {
     expect(payload.challengeEntries[0]?.photoUrl).toMatch(
       /^http:\/\/127\.0\.0\.1:3001\/v1\/uploads\/object\//,
     );
+  });
+
+  it('DELETE /v1/me revokes Sign in with Apple before soft-deleting when a code is sent', async () => {
+    const server = app.getHttpServer() as Parameters<typeof request>[0];
+    await request(server).get('/v1/me').set('Authorization', 'Bearer token-a').expect(200);
+
+    const deleted = await request(server)
+      .delete('/v1/me')
+      .set('Authorization', 'Bearer token-a')
+      .send({ appleAuthorizationCode: 'apple-code-1' })
+      .expect(200);
+    expect(MeDeleteOkSchema.parse(deleted.body)).toEqual({ ok: true, purgeAfterDays: 30 });
+    expect(appleRevoke.codes).toEqual(['apple-code-1']);
+    await request(server).get('/v1/me').set('Authorization', 'Bearer token-a').expect(401);
+  });
+
+  it('DELETE /v1/me skips Apple revoke when no code is sent (non-Apple account)', async () => {
+    const server = app.getHttpServer() as Parameters<typeof request>[0];
+    await request(server).get('/v1/me').set('Authorization', 'Bearer token-a').expect(200);
+
+    await request(server).delete('/v1/me').set('Authorization', 'Bearer token-a').expect(200);
+    expect(appleRevoke.codes).toEqual([]);
+  });
+
+  it('DELETE /v1/me keeps the account when Apple revoke fails, with stable error codes', async () => {
+    const server = app.getHttpServer() as Parameters<typeof request>[0];
+    await request(server).get('/v1/me').set('Authorization', 'Bearer token-a').expect(200);
+
+    appleRevoke.failure = new AppleRevokeError('rejected', 'Apple /auth/revoke returned 401', 401);
+    const failed = await request(server)
+      .delete('/v1/me')
+      .set('Authorization', 'Bearer token-a')
+      .send({ appleAuthorizationCode: 'apple-code-2' })
+      .expect(502);
+    expect(failed.body).toMatchObject({ code: 'APPLE_REVOKE_FAILED' });
+
+    appleRevoke.failure = new AppleRevokeError('invalid_code', 'bad code', 400);
+    const invalid = await request(server)
+      .delete('/v1/me')
+      .set('Authorization', 'Bearer token-a')
+      .send({ appleAuthorizationCode: 'apple-code-3' })
+      .expect(400);
+    expect(invalid.body).toMatchObject({ code: 'APPLE_AUTH_CODE_INVALID' });
+
+    await request(server).get('/v1/me').set('Authorization', 'Bearer token-a').expect(200);
+  });
+
+  it('DELETE /v1/me rejects unknown body fields', async () => {
+    const server = app.getHttpServer() as Parameters<typeof request>[0];
+    await request(server).get('/v1/me').set('Authorization', 'Bearer token-a').expect(200);
+    const response = await request(server)
+      .delete('/v1/me')
+      .set('Authorization', 'Bearer token-a')
+      .send({ surprise: true })
+      .expect(400);
+    expect(response.body).toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 
   it('DELETE /v1/me soft-deletes and blocks further auth; rows and files remain until purge', async () => {

@@ -12,6 +12,7 @@ import {
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   MeDeleteOkSchema,
+  MeDeleteRequestSchema,
   MeExportOkSchema,
   MePatchRequestSchema,
   MeProfileSchema,
@@ -68,9 +69,15 @@ export class MeController {
   @Delete()
   @ApiOperation({ summary: 'Soft-delete account (hard purge after 30 days)' })
   @ApiOkResponse({ type: MeDeleteOkDto })
-  async remove(@Req() req: RequestWithOptionalUser): Promise<MeDeleteOk> {
+  async remove(@Req() req: RequestWithOptionalUser, @Body() body: unknown): Promise<MeDeleteOk> {
     const userId = requireUserId(req);
-    return this.account.softDelete(userId);
+    const parsed = MeDeleteRequestSchema.safeParse(body ?? {});
+    if (!parsed.success) {
+      throw validationError('Invalid account delete request');
+    }
+    return this.account.softDelete(userId, {
+      appleAuthorizationCode: parsed.data.appleAuthorizationCode,
+    });
   }
 
   @Post('export')

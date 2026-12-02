@@ -29,6 +29,8 @@ export type AuthContextValue = AuthState & {
   /** Providers to offer on this platform (Apple is iOS-only). */
   readonly socialProviders: readonly SocialProvider[];
   readonly signInWithProvider: (provider: SocialProvider) => Promise<void>;
+  /** Fresh Apple authorization code for revoke on account delete; null without an Apple provider. */
+  readonly getAppleRevocationCode: () => Promise<string | null>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -100,6 +102,8 @@ export function AuthProvider({ children, client: clientOverride }: AuthProviderP
     [client],
   );
 
+  const getAppleRevocationCode = useCallback(async () => client.getAppleRevocationCode(), [client]);
+
   const signOut = useCallback(async () => {
     await client.signOut();
   }, [client]);
@@ -116,6 +120,7 @@ export function AuthProvider({ children, client: clientOverride }: AuthProviderP
       signOut,
       socialProviders: client.socialProviders,
       signInWithProvider,
+      getAppleRevocationCode,
     }),
     [
       status,
@@ -125,6 +130,7 @@ export function AuthProvider({ children, client: clientOverride }: AuthProviderP
       signInWithEmailPassword,
       createAccountWithEmailPassword,
       signInWithProvider,
+      getAppleRevocationCode,
       signOut,
     ],
   );

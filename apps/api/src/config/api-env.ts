@@ -98,6 +98,18 @@ export const ApiEnvSchema = z.object({
   /** PostHog host; defaults to EU (`https://eu.i.posthog.com`) in the analytics module. */
   POSTHOG_HOST: z.string().min(1).optional(),
   /**
+   * Sign in with Apple token revocation on account delete (T6.7 follow-up, WPO-125).
+   * All four must be set for revoke to run; otherwise delete skips revoke with a warning.
+   * Apple Developer Team ID (10 chars).
+   */
+  APPLE_TEAM_ID: z.string().min(1).optional(),
+  /** Key ID of the Sign in with Apple private key (.p8) from Apple Developer → Keys. */
+  APPLE_KEY_ID: z.string().min(1).optional(),
+  /** Contents of the .p8 file (PEM). Literal `\n` sequences are accepted for single-line env UIs. */
+  APPLE_PRIVATE_KEY: z.string().min(1).optional(),
+  /** Apple `client_id` for the native flow: the iOS bundle ID (`studio.arsalandev.wildwindow`). */
+  APPLE_CLIENT_ID: z.string().min(1).optional(),
+  /**
    * Fine-grained GitHub PAT (Issues write) for in-app bug reports (T9.11).
    * Server-only — never sent to clients. When unset, POST /v1/bug-reports returns
    * a prefilled GitHub new-issue fallback URL.

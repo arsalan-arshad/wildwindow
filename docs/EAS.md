@@ -152,7 +152,24 @@ What Arsalan must do once (then ship a new build):
 7. **Build and test on a device**: `eas build --profile production` (or `preview`), then sign in with Apple and Google, check the account appears in Firebase Authentication, and that the profile tab shows the signed-in state. Then resubmit to App Store Connect / Play.
 8. **App Store Connect -> App Privacy**: sign-in with Apple/Google collects email and name (already covered by the email sign-in answer in `docs/STORE_READINESS.md`); no tracking.
 
-Known follow-up: Apple requires revoking the Sign in with Apple token when an account is deleted (account deletion, PRD PR6); the delete flow does not call Apple's revoke endpoint yet.
+### Sign in with Apple token revocation on account delete (WPO-125)
+
+Apple requires apps that offer Sign in with Apple to revoke the user's Apple token when the account is deleted (App Review 5.1.1(v), PRD PR6). Flow:
+
+1. On **Delete account** (S-16), if the Firebase user has the `apple.com` provider, the app shows the Sign in with Apple sheet once more and gets a fresh single-use `authorizationCode`. The Apple ID must match the linked one (`apple_account_mismatch` otherwise). Cancelling aborts the delete. Email and Google accounts skip this step.
+2. `DELETE /v1/me` carries `{ "appleAuthorizationCode": "..." }`. The API exchanges the code at `https://appleid.apple.com/auth/token` using an ES256 client-secret JWT signed with the `.p8` key, then calls `/auth/revoke` with the refresh token (`apps/api/src/me/apple-revoke.ts`).
+3. If Apple rejects or is unreachable the API returns `APPLE_REVOKE_FAILED` (502) or `APPLE_AUTH_CODE_INVALID` (400) and **does not delete** the account, so the user can retry. Without a code, or when the env below is unset, the delete proceeds and the API logs a warning (no secrets).
+
+Arsalan sets these on the **API** service only (Railway; secrets never go to web or mobile; see `docs/RAILWAY.md`):
+
+| Env                 | Value                                                                                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `APPLE_TEAM_ID`     | Apple Developer -> Membership -> Team ID                                                                                                                                 |
+| `APPLE_KEY_ID`      | Key ID of a key with **Sign in with Apple** enabled (Certificates, Identifiers & Profiles -> Keys -> +; configure it with primary App ID `studio.arsalandev.wildwindow`) |
+| `APPLE_PRIVATE_KEY` | Full contents of the downloaded `AuthKey_<KeyID>.p8` (downloadable once). A single line with literal `\n` between lines also works.                                      |
+| `APPLE_CLIENT_ID`   | `studio.arsalandev.wildwindow` (the iOS bundle ID; the native flow's `client_id`)                                                                                        |
+
+Verify on a device build: sign in with Apple, delete the account, then check iPhone Settings -> Apple ID -> Sign in with Apple: WildWindow should no longer be listed (it can take a minute). API logs show no warning when revoke ran.
 
 ---
 

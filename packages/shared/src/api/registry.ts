@@ -47,6 +47,7 @@ import {
 } from './logbook.js';
 import {
   MeDeleteOkSchema,
+  MeDeleteRequestSchema,
   MeExportOkSchema,
   MePatchRequestSchema,
   MeProfileSchema,
@@ -110,6 +111,7 @@ export const PUBLIC_API_SCHEMAS: readonly ZodTypeAny[] = [
   MeProfileSchema,
   MePatchRequestSchema,
   MeDeleteOkSchema,
+  MeDeleteRequestSchema,
   MeExportOkSchema,
   WatchlistItemSchema,
   WatchlistResponseSchema,

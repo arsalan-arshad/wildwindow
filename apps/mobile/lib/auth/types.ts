@@ -22,6 +22,7 @@ export type AuthErrorCode =
   | 'provider_unavailable'
   | 'provider_not_configured'
   | 'cancelled'
+  | 'apple_account_mismatch'
   | 'unknown';
 
 export type SocialProvider = 'apple' | 'google';
@@ -49,6 +50,12 @@ export type AuthClient = {
   /** Social providers offered on this platform; the buttons render from this list. */
   readonly socialProviders: readonly SocialProvider[];
   signInWithProvider: (provider: SocialProvider) => Promise<AuthUser>;
+  /**
+   * Account deletion: when the signed-in user has a Sign in with Apple provider, prompts Apple
+   * again and returns a fresh single-use `authorizationCode` for server-side token revocation.
+   * Returns null when there is no Apple provider (nothing to revoke).
+   */
+  getAppleRevocationCode: () => Promise<string | null>;
   signOut: () => Promise<void>;
 };
 

@@ -68,6 +68,7 @@ import {
 } from './api/logbook.js';
 import {
   MeDeleteOkSchema,
+  MeDeleteRequestSchema,
   MeExportOkSchema,
   MePatchRequestSchema,
   MeProfileSchema,
@@ -75,6 +76,7 @@ import {
   WatchlistItemSchema,
   WatchlistResponseSchema,
   type MeDeleteOk,
+  type MeDeleteRequest,
   type MeExportOk,
   type MePatchRequest,
   type MeProfile,
@@ -160,7 +162,7 @@ export type ApiClient = {
   readonly me: {
     get: () => Promise<MeProfile>;
     patch: (body: MePatchRequest) => Promise<MeProfile>;
-    delete: () => Promise<MeDeleteOk>;
+    delete: (body?: MeDeleteRequest) => Promise<MeDeleteOk>;
     export: () => Promise<MeExportOk>;
     watchlist: {
       list: () => Promise<WatchlistResponse>;
@@ -393,7 +395,13 @@ export function createApiClient(options: CreateApiClientOptions): ApiClient {
         const parsed = MePatchRequestSchema.parse(body);
         return requestJson('PATCH', '/v1/me', (data) => MeProfileSchema.parse(data), parsed);
       },
-      delete: () => requestJson('DELETE', '/v1/me', (data) => MeDeleteOkSchema.parse(data)),
+      delete: (body) =>
+        requestJson(
+          'DELETE',
+          '/v1/me',
+          (data) => MeDeleteOkSchema.parse(data),
+          body === undefined ? undefined : MeDeleteRequestSchema.parse(body),
+        ),
       export: () => requestJson('POST', '/v1/me/export', (data) => MeExportOkSchema.parse(data)),
       watchlist: {
         list: () =>

@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import {
   challengeEntries,
   logbookEntries,
@@ -12,9 +12,15 @@ import { and, asc, eq, isNull } from 'drizzle-orm';
 
 import { API_ENV, type ApiEnv } from '../config/api-env.js';
 import { DB } from '../db/db.module.js';
-import { notFoundError, serviceUnavailable } from '../http/api-error.js';
+import {
+  appleAuthCodeInvalidError,
+  appleRevokeFailedError,
+  notFoundError,
+  serviceUnavailable,
+} from '../http/api-error.js';
 import { STORAGE_SERVICE, type StorageService } from '../storage/storage.types.js';
 
+import { APPLE_REVOKE_CLIENT, AppleRevokeError, type AppleRevokeClient } from './apple-revoke.js';
 import { decryptExactPoint, resolveLogbookEncKey } from './logbook-crypto.js';
 
 /** Soft-delete grace period before worker `purge-deleted` hard-deletes (ARCHITECTURE §7). */
@@ -74,11 +80,15 @@ export type AccountExportPayload = {
 @Injectable()
 export class AccountService {
   private readonly encKey: Buffer;
+  private readonly logger = new Logger(AccountService.name);
 
   constructor(
     @Inject(DB) private readonly db: Database | null,
     @Inject(STORAGE_SERVICE) private readonly storage: StorageService,
     @Inject(API_ENV) private readonly env: ApiEnv,
+    @Optional()
+    @Inject(APPLE_REVOKE_CLIENT)
+    private readonly appleRevoke: AppleRevokeClient | null = null,
   ) {
     this.encKey = resolveLogbookEncKey(env.LOGBOOK_ENC_KEY, env.NODE_ENV);
   }
@@ -90,9 +100,19 @@ export class AccountService {
     return this.db;
   }
 
-  /** Soft-delete the account; worker `purge-deleted` hard-deletes after 30 days. */
-  async softDelete(userId: string, now: Date = new Date()): Promise<MeDeleteOk> {
+  /**
+   * Soft-delete the account; worker `purge-deleted` hard-deletes after 30 days.
+   * When the app passes a Sign in with Apple authorization code, Apple's token is revoked
+   * first; a revoke failure aborts the delete so the user can retry (App Store 5.1.1(v)).
+   * Without a code (no Apple provider, or an older app build) revoke is skipped.
+   */
+  async softDelete(
+    userId: string,
+    options: { readonly appleAuthorizationCode?: string | undefined } = {},
+    now: Date = new Date(),
+  ): Promise<MeDeleteOk> {
     const db = this.requireDb();
+    await this.revokeAppleIfRequested(options.appleAuthorizationCode);
     const [updated] = await db
       .update(users)
       .set({ deletedAt: now })
@@ -104,6 +124,31 @@ export class AccountService {
     }
 
     return { ok: true, purgeAfterDays: ACCOUNT_PURGE_AFTER_DAYS };
+  }
+
+  private async revokeAppleIfRequested(authorizationCode: string | undefined): Promise<void> {
+    if (authorizationCode === undefined) {
+      return;
+    }
+    if (this.appleRevoke === null) {
+      this.logger.warn(
+        'Apple authorization code received but Apple revoke is not configured (set APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY, APPLE_CLIENT_ID); skipping revoke',
+      );
+      return;
+    }
+    try {
+      await this.appleRevoke.revokeWithAuthorizationCode(authorizationCode);
+    } catch (error: unknown) {
+      if (error instanceof AppleRevokeError) {
+        this.logger.warn(
+          `Apple token revoke failed (kind=${error.kind}, status=${String(error.status ?? 'n/a')})`,
+        );
+        throw error.kind === 'invalid_code'
+          ? appleAuthCodeInvalidError()
+          : appleRevokeFailedError();
+      }
+      throw error;
+    }
   }
 
   /**
