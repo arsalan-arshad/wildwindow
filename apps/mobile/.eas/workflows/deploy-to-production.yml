@@ -1,5 +1,9 @@
 # Production: fingerprint → reuse build or build+submit; otherwise OTA on production channel.
+# Build/submit use eas.json `production` (environment: production, channel: production).
+# Submit lands in TestFlight (iOS) and the Play internal track as a draft (Android);
+# promoting to App Store review / production track stays a manual console step.
 # Requires store credentials configured on EAS (Apple ASC API key, Google Play service account).
+# Monorepo: set Project settings -> GitHub -> Base directory to apps/mobile (docs/EAS.md).
 # Push to main only runs after the GitHub repo is linked in the Expo dashboard.
 # Manual: cd apps/mobile && eas workflow:run .eas/workflows/deploy-to-production.yml
 name: Deploy to production
@@ -68,6 +72,7 @@ jobs:
     needs: [get_android_build]
     if: ${{ needs.get_android_build.outputs.build_id }}
     type: update
+    environment: production
     params:
       channel: production
       platform: android
@@ -76,6 +81,7 @@ jobs:
     needs: [get_ios_build]
     if: ${{ needs.get_ios_build.outputs.build_id }}
     type: update
+    environment: production
     params:
       channel: production
       platform: ios

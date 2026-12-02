@@ -16,12 +16,30 @@ const EAS_OWNER = 'arsalandev';
 const androidGoogleServicesFile = process.env['GOOGLE_SERVICES_JSON'] ?? './google-services.json';
 const iosGoogleServicesFile = process.env['GOOGLE_SERVICES_PLIST'] ?? './GoogleService-Info.plist';
 
+/**
+ * Live production API (Railway). Public origin, not a secret; mirrors docs/RAILWAY.md.
+ * Preview and production EAS builds must resolve to an https API — see `resolveApiUrl`.
+ */
+const apiFromEnv = process.env['EXPO_PUBLIC_API_URL']?.trim();
+const easBuildProfile = process.env['EAS_BUILD_PROFILE'];
+const isStoreBinaryProfile = easBuildProfile === 'preview' || easBuildProfile === 'production';
+
+function resolveApiUrl(): string {
+  const url = apiFromEnv !== undefined && apiFromEnv !== '' ? apiFromEnv : undefined;
+  if (isStoreBinaryProfile && (url === undefined || !url.startsWith('https://'))) {
+    throw new Error(
+      `EAS profile "${easBuildProfile}" needs EXPO_PUBLIC_API_URL to be an https URL (set in eas.json env or the EAS dashboard). See docs/EAS.md.`,
+    );
+  }
+  return url ?? 'http://localhost:3001';
+}
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'WildWindow',
   slug: 'wildwindow',
   owner: EAS_OWNER,
-  version: '0.0.0',
+  version: '0.1.0',
   orientation: 'portrait',
   scheme: 'wildwindow',
   userInterfaceStyle: 'automatic',
@@ -37,6 +55,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     bundleIdentifier: 'studio.arsalandev.wildwindow',
     googleServicesFile: iosGoogleServicesFile,
     infoPlist: {
+      // Only standard HTTPS/TLS (exempt); avoids the export-compliance prompt on every upload.
+      ITSAppUsesNonExemptEncryption: false,
       NSLocationWhenInUseUsageDescription:
         'WildWindow uses your location only to snap to a coarse area cell on this device. Exact coordinates are never stored or sent.',
     },
@@ -51,6 +71,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     package: 'studio.arsalandev.wildwindow',
     googleServicesFile: androidGoogleServicesFile,
     permissions: ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION'],
+    // Library-only photo picks and no audio: keep the Play permission list minimal.
+    blockedPermissions: [
+      'android.permission.RECORD_AUDIO',
+      'android.permission.CAMERA',
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+      'android.permission.SYSTEM_ALERT_WINDOW',
+    ],
+    allowBackup: false,
   },
   web: {
     bundler: 'metro',
@@ -75,6 +104,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         photosPermission:
           'WildWindow reads your wildlife photo so you can log camera settings. GPS is stripped on this device before upload.',
+        cameraPermission: false,
+        microphonePermission: false,
       },
     ],
     // expo-image-manipulator is a runtime dependency (logbook EXIF strip), not a
@@ -93,7 +124,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     typedRoutes: true,
   },
   extra: {
-    apiUrl: process.env['EXPO_PUBLIC_API_URL'] ?? 'http://localhost:3001',
+    apiUrl: resolveApiUrl(),
     // Public web origin for `/api/og/...` share cards (T6.11).
     siteUrl: process.env['EXPO_PUBLIC_SITE_URL'] ?? 'https://wildwindow.arsalandev.studio',
     // Public web-app JSON (EXPO_PUBLIC_FIREBASE_CONFIG). Empty when unset.

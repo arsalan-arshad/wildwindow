@@ -624,6 +624,7 @@ Status legend: `- [ ]` todo · `- [x]` done · `- [~]` in progress (add a note) 
   - Do: `eas.json` profiles `development`, `preview` and `production`; app icons and splash placeholders; EAS Update channels.
   - Acceptance test: `eas build --profile preview` succeeds for both platforms (Arsalan runs it if credentials are needed).
   - Agent progress: 2026-11-26 — `owner: arsalandev`, `slug: wildwindow`, `extra.eas.projectId` `36e6ca10-4761-4338-b057-bee2208b142b`; `eas.json` profiles + Update channels; `.eas/workflows/` (dev/preview builds, production deploy+submit, preview OTA); `googleServicesFile` + gitignore + `*.example`; `docs/EAS.md`.
+  - Agent progress: 2026-12-02 — store-ready config: `eas.json` `base`/`environment`/live public URLs/submit (TestFlight + Play internal draft), `eas-build-post-install` for workspace packages, `app.config.ts` version `0.1.0` + export-compliance + minimal Android permissions + https API guard, `publish-production-update` workflow, full Apple/Play/Expo runbook in `docs/EAS.md`.
   - Blocked: needs Arsalan – EAS/store credentials (`eas credentials`), Firebase native file secrets or local drops, `EXPO_PUBLIC_FIREBASE_CONFIG`, GitHub `EXPO_TOKEN`, link GitHub↔Expo; then `eas build --profile preview` / workflow runs.
 
 - [x] **T9.7 End-to-end geoprivacy audit**

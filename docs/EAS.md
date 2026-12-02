@@ -161,8 +161,16 @@ Keys match [`.env.example`](../.env.example). Restrict the web API key in the Fi
 | Profile (`eas.json`) | Distribution | Update channel | Notes                                                   |
 | -------------------- | ------------ | -------------- | ------------------------------------------------------- |
 | `development`        | internal     | `development`  | `developmentClient: true` — Google/Apple native sign-in |
-| `preview`            | internal     | `preview`      | Internal TestFlight / Play testing                      |
-| `production`         | store        | `production`   | `autoIncrement`; submit profile ready                   |
+| `preview`            | internal     | `preview`      | Android APK; iOS ad hoc (needs `eas device:create`)     |
+| `production`         | store        | `production`   | Android AAB; iOS App Store build; `autoIncrement`       |
+
+Every profile extends `base` (pnpm `9.15.9`, `SENTRY_DISABLE_AUTO_UPLOAD=true`) and selects the matching **EAS environment** (`development` / `preview` / `production`) for dashboard variables. `preview` and `production` also commit the **public** live URLs as `env` (`EXPO_PUBLIC_API_URL` = the Railway API, `EXPO_PUBLIC_SITE_URL` = the web site); `app.config.ts` throws when an EAS `preview` / `production` build resolves to a non-`https` API URL, so a store binary can never ship pointing at `localhost`.
+
+`apps/mobile/package.json` has `eas-build-post-install`, which builds the workspace packages (`shared`, `geoprivacy`, `scoring`) with Turborepo on the EAS builder, because the app imports their `dist/` output.
+
+Versioning: `app.config.ts` `version` is the user-facing version (`0.1.0`) and also the **runtime version** (OTA updates only reach binaries with the same version). Build number / `versionCode` are managed remotely (`appVersionSource: remote`) and bumped by `autoIncrement`. Bump `version` whenever native code or native config changes.
+
+Store submit profile (`submit.production`): iOS uploads to **TestFlight** only; Android uploads to the **internal** track as a **draft**. Nothing reaches the public stores until Arsalan promotes it in App Store Connect / Play Console.
 
 EAS Update URL in `app.config.ts`: `https://u.expo.dev/36e6ca10-4761-4338-b057-bee2208b142b` with `runtimeVersion.policy: 'appVersion'`.
 
@@ -178,6 +186,7 @@ Workflow YAML lives next to `eas.json` under [`apps/mobile/.eas/workflows/`](../
 | `build-preview.yml`             | Manual                                                                                      | Android + iOS `preview` builds (no store submit)                       |
 | `deploy-to-production.yml`      | Manual (push-to-`main` left commented until store credentials + GitHub↔Expo link are ready) | Fingerprint → build+submit if needed, else OTA on `production` channel |
 | `publish-preview-update.yml`    | Manual only (no PR/`cursor/**` push — that was failing checks without Expo Update ready)    | OTA to `preview` channel                                               |
+| `publish-production-update.yml` | Manual                                                                                      | OTA to `production` channel (JS/assets only, same app version)         |
 
 Run from the Expo app root:
 
@@ -187,7 +196,10 @@ eas workflow:run .eas/workflows/create-development-builds.yml
 eas workflow:run .eas/workflows/build-preview.yml
 eas workflow:run .eas/workflows/deploy-to-production.yml
 eas workflow:run .eas/workflows/publish-preview-update.yml
+eas workflow:run .eas/workflows/publish-production-update.yml
 ```
+
+Because the Expo project lives in `apps/mobile`, set **Project settings → GitHub → Base directory** to `apps/mobile` in the Expo dashboard so Expo finds `.eas/workflows/` and `eas.json`.
 
 ### Credentials Arsalan must configure (never commit)
 
@@ -202,3 +214,101 @@ eas workflow:run .eas/workflows/publish-preview-update.yml
 | Link GitHub ↔ Expo project           | expo.dev → project → GitHub                                                                | Needed before re-enabling push triggers |
 
 Agents do **not** run `eas build` / `eas submit` / `eas workflow:run` with production credentials.
+
+---
+
+## Ship to the App Store and Google Play (runbook)
+
+Agents prepare config only. Everything below needs Arsalan's accounts, payments or credentials. Do these in order.
+
+### 0. Costs and accounts
+
+| What                                 | Cost         | Where                                                                         |
+| ------------------------------------ | ------------ | ----------------------------------------------------------------------------- |
+| Apple Developer Program              | $99 / year   | [developer.apple.com/programs](https://developer.apple.com/programs/enroll/)  |
+| Google Play Console (developer)      | $25 one-time | [play.google.com/console/signup](https://play.google.com/console/signup)      |
+| Expo account `arsalandev` + EAS plan | Free tier OK | [expo.dev](https://expo.dev) (free tier has limited build minutes and queues) |
+
+Apple and Google both ask for identity verification (Google may also require a D-U-N-S number for an organisation account). Allow time for review.
+
+### 1. Expo account, GitHub link and `EXPO_TOKEN`
+
+1. Sign in at [expo.dev](https://expo.dev) as `arsalandev`; open project **wildwindow** (id `36e6ca10-4761-4338-b057-bee2208b142b`).
+2. **Project settings → GitHub** → connect `arsalan-arshad/wildwindow`; set **Base directory** to `apps/mobile`.
+3. **Account settings → Access tokens → Create token**. In GitHub: repo **Settings → Secrets and variables → Actions → New repository secret** `EXPO_TOKEN` (used by `.github/workflows/eas-build.yml`).
+4. Locally: `npm i -g eas-cli && eas login`.
+
+### 2. EAS environment variables (Expo dashboard → project → Environment variables)
+
+Create each variable once per environment (**Production**, **Preview**, and **Development** where useful). `EXPO_PUBLIC_*` values are compiled into the JS bundle, so they are public by design: use visibility **Plain text** (EAS rejects secret visibility for `EXPO_PUBLIC_`).
+
+| Name                                | Type     | Production value                                 | Notes                                                                                                          |
+| ----------------------------------- | -------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_API_URL`               | Plain    | `https://api-production-fb747925.up.railway.app` | Also committed in `eas.json` for builds; **needed here for OTA** (`eas update` does not read `eas.json` `env`) |
+| `EXPO_PUBLIC_SITE_URL`              | Plain    | `https://wildwindow.arsalandev.studio`           | Same note as above                                                                                             |
+| `EXPO_PUBLIC_FIREBASE_CONFIG`       | Plain    | Firebase **web** app config JSON (one line)      | Email sign-in; see section above                                                                               |
+| `EXPO_PUBLIC_SENTRY_DSN`            | Plain    | Sentry DSN (optional)                            | Leave unset to disable                                                                                         |
+| `EXPO_PUBLIC_POSTHOG_KEY` / `_HOST` | Plain    | PostHog project key / host (optional)            | Leave unset to disable                                                                                         |
+| `GOOGLE_SERVICES_JSON`              | **File** | Android `google-services.json` from Firebase     | Visibility **Sensitive**; required for Android builds                                                          |
+| `GOOGLE_SERVICES_PLIST`             | **File** | iOS `GoogleService-Info.plist` from Firebase     | Visibility **Sensitive**; required for iOS builds                                                              |
+
+Never add `FIREBASE_SERVICE_ACCOUNT_JSON`, database URLs or other server secrets to Expo.
+
+### 3. Apple (iOS)
+
+1. Enrol in the Apple Developer Program ($99/year).
+2. [App Store Connect](https://appstoreconnect.apple.com) → **Apps → + → New App**: platform iOS, name **WildWindow**, bundle ID `studio.arsalandev.wildwindow` (register it under Certificates, Identifiers & Profiles first if it is not in the list; the first `eas build` can also register it), SKU e.g. `wildwindow-ios`.
+3. **Users and Access → Integrations → App Store Connect API → Team Keys → +**: access **App Manager**, download the `.p8` once, note the Key ID and Issuer ID.
+4. In a terminal: `cd apps/mobile && eas credentials --platform ios` → production → set up **App Store Connect API key** (upload the `.p8`) and let EAS generate the distribution certificate + provisioning profile.
+5. Optional: put the numeric Apple ID of the app (App Store Connect → App Information) into `eas.json` `submit.production.ios.ascAppId` to skip lookup.
+6. Fill the store listing, privacy labels and age rating from [`docs/STORE_READINESS.md`](STORE_READINESS.md), and add screenshots.
+
+### 4. Google Play (Android)
+
+1. Create the Play Console developer account ($25) and finish identity verification.
+2. **Create app**: name **WildWindow**, default language, **App**, **Free**, accept declarations. Package name is taken from the first upload: `studio.arsalandev.wildwindow`.
+3. Complete **App content** (privacy policy URL `https://wildwindow.arsalandev.studio/privacy`, Data safety, content rating, target audience 13+, ads: none) from [`docs/STORE_READINESS.md`](STORE_READINESS.md).
+4. **First upload is manual** (Google's API cannot create a new app's first release): run `eas build --profile production --platform android`, download the `.aab`, and upload it under **Testing → Internal testing → Create new release**. Enrol in Play App Signing when prompted.
+5. Service account for later automated submits: Google Cloud Console → enable **Google Play Android Developer API** → **IAM → Service accounts → Create** → **Keys → Add key → JSON**. In Play Console → **Users and permissions → Invite new users**, add the service account email with release permissions for this app.
+6. `cd apps/mobile && eas credentials --platform android` → production → upload the service account JSON as the **Google Service Account Key for Play Store Submissions** (and let EAS manage the upload keystore).
+7. New personal Play accounts must typically run a **closed test** with a minimum number of testers for about 14 days before **Production** access; check the current rule in Play Console.
+
+### 5. First build and submit
+
+```bash
+cd apps/mobile
+eas build --profile preview --platform android            # smoke test, installable APK
+eas build --profile production --platform all              # interactive the first time (credentials)
+eas workflow:run .eas/workflows/deploy-to-production.yml   # build if needed, submit to TestFlight + Play internal draft
+```
+
+Later, re-enable the commented `push` trigger in `deploy-to-production.yml` if you want every merge touching the app to deploy; JS-only changes then go out as OTA to the `production` channel automatically.
+
+### 6. Promote to the public
+
+- **iOS:** TestFlight build processed → add internal/external testers → App Store Connect → version page → select build → **Submit for Review**.
+- **Android:** Play Console → promote the internal release to closed/open testing, then **Production** when allowed; complete the release rollout.
+
+Agents cannot finish steps 1–6 without these credentials, and they never publish to either store.
+
+---
+
+## iOS capabilities and Info.plist (what to leave on or off)
+
+Source of truth: `apps/mobile/app.config.ts`. Bundle ID `studio.arsalandev.wildwindow`. EAS syncs capabilities from the app config on build, so do not toggle extras by hand in the Apple Developer portal.
+
+| Item                                                                                                        | Setting         | Why                                                                                                                                                                                                                             |
+| ----------------------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NSLocationWhenInUseUsageDescription`                                                                       | **ON**          | "Use my location" in the area picker (`lib/my-location.ts`). Snapped to a res-7 cell on device; exact lat/lng is discarded.                                                                                                     |
+| `NSPhotoLibraryUsageDescription`                                                                            | **ON**          | Logbook photo picker (`expo-image-picker`). GPS EXIF is stripped on device before upload.                                                                                                                                       |
+| `ITSAppUsesNonExemptEncryption = false`                                                                     | **ON (plist)**  | Only standard HTTPS/TLS, so no export-compliance prompt per upload.                                                                                                                                                             |
+| Sign in with Apple capability                                                                               | **OFF for now** | Not installed yet (T6.7 Apple/Google buttons are disabled). Turn ON together with `expo-apple-authentication` (`ios.usesAppleSignIn: true`) when Google sign-in ships; Apple requires it if any third-party sign-in is offered. |
+| Push Notifications (`aps-environment`)                                                                      | **OFF**         | No push in the MVP (PRD W2 is post-MVP / Pro). Do not add `expo-notifications` until then.                                                                                                                                      |
+| Background Modes (location, fetch, remote-notification)                                                     | **OFF**         | `isIosBackgroundLocationEnabled: false`; no `UIBackgroundModes`. We only read location in the foreground.                                                                                                                       |
+| Always / Always-and-When-In-Use location                                                                    | **OFF**         | Only When-In-Use is requested and declared.                                                                                                                                                                                     |
+| Camera, Microphone, Contacts, Bluetooth, Motion, Face ID, Tracking (ATT / `NSUserTrackingUsageDescription`) | **OFF**         | Not used (`cameraPermission: false`, `microphonePermission: false`). No ad SDKs, no cross-app tracking; in App Store Connect answer "No" to tracking.                                                                           |
+| Associated Domains (universal links)                                                                        | **OFF for now** | Only the `wildwindow://` scheme is used. Add `applinks:wildwindow.arsalandev.studio` (plus an `apple-app-site-association` file on the web app) only when share-card links should open the app.                                 |
+| In-App Purchase                                                                                             | **OFF**         | Pro billing is post-MVP (P1.2); enable then.                                                                                                                                                                                    |
+| HealthKit, HomeKit, Apple Pay, iCloud, App Groups, Maps (MapKit entitlement)                                | **OFF**         | Not used. `react-native-maps` uses Apple Maps without a special capability.                                                                                                                                                     |
+
+Privacy manifests are aggregated from the Expo SDK and dependencies at build time. In App Store Connect, set the privacy labels from [`STORE_READINESS.md`](STORE_READINESS.md) (coarse location is not linked to identity because it is never sent as raw coordinates).
