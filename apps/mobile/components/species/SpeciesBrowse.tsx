@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { KeyboardAvoidingContainer } from '@/components/KeyboardAvoiding';
 import { TierBadge } from '@/components/species/TierBadge';
 import { Text, View, useThemeColor } from '@/components/Themed';
 import { useApiClient } from '@/lib/api-context';
@@ -113,7 +114,7 @@ export function SpeciesBrowse({ onSelectSpecies }: SpeciesBrowseProps) {
   };
 
   return (
-    <View style={[styles.root, { direction }]} testID="species-browse">
+    <KeyboardAvoidingContainer style={[styles.root, { direction }]} testID="species-browse">
       <Text style={styles.heading}>{t('species.browse.title')}</Text>
       <Text style={[styles.subheading, { color: muted }]}>
         {t('species.browse.subtitle', {
@@ -199,7 +200,7 @@ export function SpeciesBrowse({ onSelectSpecies }: SpeciesBrowseProps) {
           }
         />
       ) : null}
-    </View>
+    </KeyboardAvoidingContainer>
   );
 }
 
