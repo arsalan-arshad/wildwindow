@@ -19,7 +19,9 @@ import { Platform } from 'react-native';
 import { readFirebaseWebConfig } from '@/lib/auth/firebase-config';
 import { mapFirebaseAuthError } from '@/lib/auth/map-firebase-error';
 import {
+  appleRevocationCodeFor,
   nativeSocialTokenSource,
+  requestAppleRevocationCredential,
   socialProvidersForPlatform,
   type SocialTokenSource,
 } from '@/lib/auth/social-credentials';
@@ -186,6 +188,13 @@ export function createFirebaseAuthClient(
       }
     },
 
+    async getAppleRevocationCode() {
+      return appleRevocationCodeFor(
+        auth.currentUser?.providerData ?? [],
+        tokenSource.appleRevocation ?? requestAppleRevocationCredential,
+      );
+    },
+
     async signOut() {
       try {
         await firebaseSignOut(auth);
@@ -231,6 +240,9 @@ export function unavailableAuthClient(): AuthClient {
     socialProviders: [],
     async signInWithProvider() {
       throw new AuthClientError('not_configured');
+    },
+    async getAppleRevocationCode() {
+      return null;
     },
     async signOut() {
       return;

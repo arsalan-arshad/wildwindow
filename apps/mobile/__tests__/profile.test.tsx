@@ -7,6 +7,7 @@ import { AttributionsView } from '@/components/profile/AttributionsView';
 import ProfileScreen from '../app/(tabs)/profile';
 import { attributionsFixture } from '../__fixtures__/attributions';
 import { createMockSpeciesApiClient } from '../testing/mock-api-client';
+import { AuthClientError } from '@/lib/auth/types';
 import { createMockAuthClient } from '../testing/mock-auth-client';
 import { renderWithProviders } from '../testing/test-utils';
 
@@ -149,6 +150,126 @@ describe('Profile settings (T6.12 S-16)', () => {
       expect(deleteFn).toHaveBeenCalledTimes(1);
       expect(view.getByTestId('profile-sign-in')).toBeTruthy();
     });
+  });
+
+  it('deletion for an Apple account sends the authorization code for server-side revoke', async () => {
+    const deleteFn = jest.fn(async (_body?: { appleAuthorizationCode?: string }) => ({
+      ok: true as const,
+      purgeAfterDays: 30 as const,
+    }));
+    const apiClient = createMockSpeciesApiClient(
+      { list: [], detailById: {}, seasonalityById: {} },
+      {},
+      {},
+      {},
+      {},
+      {},
+      { delete: deleteFn },
+    );
+    const authClient = createMockAuthClient({
+      initialUser: { uid: 'u1', email: 'ada@example.com', displayName: null },
+      appleRevocationCode: 'apple-code-xyz',
+    });
+
+    const view = await renderWithProviders(<ProfileScreen />, {
+      apiClient,
+      authClient,
+      initialPreferences: { region: 'scotland', onboardingComplete: true },
+    });
+
+    await waitFor(() => {
+      expect(view.getByTestId('profile-delete')).toBeTruthy();
+    });
+    await act(async () => {
+      fireEvent.press(view.getByTestId('profile-delete'));
+    });
+    await act(async () => {
+      fireEvent.press(view.getByTestId('profile-delete-confirm-yes'));
+    });
+
+    await waitFor(() => {
+      expect(deleteFn).toHaveBeenCalledWith({ appleAuthorizationCode: 'apple-code-xyz' });
+      expect(view.getByTestId('profile-sign-in')).toBeTruthy();
+    });
+  });
+
+  it('cancelling the Apple prompt aborts the delete without calling the API', async () => {
+    const deleteFn = jest.fn(async () => ({ ok: true as const, purgeAfterDays: 30 as const }));
+    const apiClient = createMockSpeciesApiClient(
+      { list: [], detailById: {}, seasonalityById: {} },
+      {},
+      {},
+      {},
+      {},
+      {},
+      { delete: deleteFn },
+    );
+    const authClient = createMockAuthClient({
+      initialUser: { uid: 'u1', email: 'ada@example.com', displayName: null },
+      appleRevocationError: new AuthClientError('cancelled'),
+    });
+
+    const view = await renderWithProviders(<ProfileScreen />, {
+      apiClient,
+      authClient,
+      initialPreferences: { region: 'scotland', onboardingComplete: true },
+    });
+
+    await waitFor(() => {
+      expect(view.getByTestId('profile-delete')).toBeTruthy();
+    });
+    await act(async () => {
+      fireEvent.press(view.getByTestId('profile-delete'));
+    });
+    await act(async () => {
+      fireEvent.press(view.getByTestId('profile-delete-confirm-yes'));
+    });
+
+    await waitFor(() => {
+      expect(view.getByTestId('profile-delete-error')).toBeTruthy();
+    });
+    expect(deleteFn).not.toHaveBeenCalled();
+  });
+
+  it('shows a specific message when the API cannot revoke Sign in with Apple', async () => {
+    const deleteFn = jest.fn(async () => {
+      throw Object.assign(new Error('revoke failed'), { code: 'APPLE_REVOKE_FAILED' });
+    });
+    const apiClient = createMockSpeciesApiClient(
+      { list: [], detailById: {}, seasonalityById: {} },
+      {},
+      {},
+      {},
+      {},
+      {},
+      { delete: deleteFn },
+    );
+    const authClient = createMockAuthClient({
+      initialUser: { uid: 'u1', email: 'ada@example.com', displayName: null },
+      appleRevocationCode: 'apple-code-xyz',
+    });
+
+    const view = await renderWithProviders(<ProfileScreen />, {
+      apiClient,
+      authClient,
+      initialPreferences: { region: 'scotland', onboardingComplete: true },
+    });
+
+    await waitFor(() => {
+      expect(view.getByTestId('profile-delete')).toBeTruthy();
+    });
+    await act(async () => {
+      fireEvent.press(view.getByTestId('profile-delete'));
+    });
+    await act(async () => {
+      fireEvent.press(view.getByTestId('profile-delete-confirm-yes'));
+    });
+
+    await waitFor(() => {
+      expect(view.getByTestId('profile-delete-error')).toBeTruthy();
+    });
+    expect(view.getByText(/Sign in with Apple/)).toBeTruthy();
+    expect(view.queryByTestId('profile-sign-in')).toBeNull();
   });
 
   it('PATCHes locale when language changes while signed in', async () => {

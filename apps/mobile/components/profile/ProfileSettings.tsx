@@ -8,7 +8,7 @@ import { SettingChoiceRow } from '@/components/profile/SettingChoiceRow';
 import { Text, View, useThemeColor } from '@/components/Themed';
 import { useApiClient } from '@/lib/api-context';
 import { authErrorCode, useAuth } from '@/lib/auth/auth-context';
-import type { AuthErrorCode } from '@/lib/auth/types';
+import { AuthClientError, type AuthErrorCode } from '@/lib/auth/types';
 import {
   getLayoutDirection,
   isAppLanguage,
@@ -18,6 +18,14 @@ import {
 import { usePreferences } from '@/lib/preferences-context';
 import { BETA_REGIONS, UNIT_SYSTEMS, type UnitSystem } from '@/lib/preferences';
 import type { RegionId } from '@/lib/regions';
+
+function isAppleRevokeApiError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null || !('code' in error)) {
+    return false;
+  }
+  const code = (error as { code: unknown }).code;
+  return typeof code === 'string' && code.startsWith('APPLE_');
+}
 
 export type ProfileSettingsProps = {
   readonly testID?: string;
@@ -39,7 +47,7 @@ export function ProfileSettings({ testID = 'tab-profile' }: ProfileSettingsProps
   const border = useThemeColor({}, 'border');
 
   const { region, units, language, setRegion, setUnits, setLanguage } = usePreferences();
-  const { status, user, signOut } = useAuth();
+  const { status, user, signOut, getAppleRevocationCode } = useAuth();
 
   const [signOutError, setSignOutError] = useState<AuthErrorCode | null>(null);
   const [signingOut, setSigningOut] = useState(false);
@@ -135,19 +143,22 @@ export function ProfileSettings({ testID = 'tab-profile' }: ProfileSettingsProps
     setDeleteError(null);
     setDeleteBusy(true);
     try {
-      await api.me.delete();
+      const appleAuthorizationCode = await getAppleRevocationCode();
+      await api.me.delete(appleAuthorizationCode === null ? undefined : { appleAuthorizationCode });
       await signOut();
       setDeleteConfirming(false);
     } catch (error: unknown) {
-      if (error instanceof Error && 'code' in error) {
+      if (error instanceof AuthClientError) {
         setDeleteError(t(`auth.errors.${authErrorCode(error)}`));
+      } else if (isAppleRevokeApiError(error)) {
+        setDeleteError(t('profile.deleteAppleError'));
       } else {
         setDeleteError(t('profile.deleteError'));
       }
     } finally {
       setDeleteBusy(false);
     }
-  }, [api, signOut, t]);
+  }, [api, getAppleRevocationCode, signOut, t]);
 
   return (
     <ScrollView

@@ -10,7 +10,10 @@ export type SocialTokens = {
   readonly rawNonce?: string;
 };
 
-export type SocialTokenSource = Record<SocialProvider, () => Promise<SocialTokens>>;
+export type SocialTokenSource = Record<SocialProvider, () => Promise<SocialTokens>> & {
+  /** Optional override (tests); defaults to {@link requestAppleRevocationCredential}. */
+  readonly appleRevocation?: () => Promise<AppleRevocationCredential>;
+};
 
 /** Apple is iOS-only (App Store guideline 4.8); Google runs on iOS and Android. */
 export function socialProvidersForPlatform(os: string = Platform.OS): readonly SocialProvider[] {
@@ -87,6 +90,64 @@ export async function requestAppleTokens(): Promise<SocialTokens> {
     }
     throw new AuthClientError('unknown');
   }
+}
+
+export type AppleRevocationCredential = {
+  readonly authorizationCode: string;
+  /** Apple's stable user identifier (`sub`), compared with the Firebase Apple provider uid. */
+  readonly appleUserId: string;
+};
+
+/** Fresh Apple prompt used only to revoke the token on account delete. */
+export async function requestAppleRevocationCredential(): Promise<AppleRevocationCredential> {
+  const AppleAuthentication = loadNative(
+    () => require('expo-apple-authentication') as typeof import('expo-apple-authentication'),
+  );
+
+  let available = false;
+  try {
+    available = await AppleAuthentication.isAvailableAsync();
+  } catch {
+    available = false;
+  }
+  if (!available) {
+    throw new AuthClientError('provider_unavailable');
+  }
+
+  try {
+    const credential = await AppleAuthentication.signInAsync({ requestedScopes: [] });
+    if (credential.authorizationCode === null) {
+      throw new AuthClientError('unknown');
+    }
+    return { authorizationCode: credential.authorizationCode, appleUserId: credential.user };
+  } catch (error: unknown) {
+    if (error instanceof AuthClientError) {
+      throw error;
+    }
+    if (errorCodeOf(error) === 'ERR_REQUEST_CANCELED') {
+      throw new AuthClientError('cancelled');
+    }
+    throw new AuthClientError('unknown');
+  }
+}
+
+/**
+ * Authorization code to revoke for the signed-in user, or null when no Apple provider is linked.
+ * Rejects a different Apple ID than the one linked so we never revoke someone else's token.
+ */
+export async function appleRevocationCodeFor(
+  providers: ReadonlyArray<{ readonly providerId: string; readonly uid: string }>,
+  request: () => Promise<AppleRevocationCredential> = requestAppleRevocationCredential,
+): Promise<string | null> {
+  const appleProvider = providers.find((info) => info.providerId === 'apple.com');
+  if (appleProvider === undefined) {
+    return null;
+  }
+  const credential = await request();
+  if (credential.appleUserId !== appleProvider.uid) {
+    throw new AuthClientError('apple_account_mismatch');
+  }
+  return credential.authorizationCode;
 }
 
 export async function requestGoogleTokens(): Promise<SocialTokens> {

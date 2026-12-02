@@ -13,6 +13,10 @@ export type MockAuthClientOptions = {
   readonly socialProviders?: readonly SocialProvider[];
   /** Per-provider failure to simulate (default: success). */
   readonly socialErrors?: Partial<Record<SocialProvider, AuthClientError>>;
+  /** Apple revocation code returned on delete; null (default) means no Apple provider. */
+  readonly appleRevocationCode?: string | null;
+  /** Failure thrown by getAppleRevocationCode (e.g. cancelled prompt). */
+  readonly appleRevocationError?: AuthClientError;
 };
 
 /**
@@ -102,6 +106,12 @@ export function createMockAuthClient(options: MockAuthClientOptions = {}): AuthC
       };
       emit();
       return current;
+    },
+    async getAppleRevocationCode() {
+      if (options.appleRevocationError !== undefined) {
+        throw options.appleRevocationError;
+      }
+      return options.appleRevocationCode ?? null;
     },
     async signOut() {
       current = null;

@@ -30,6 +30,18 @@ export const MePatchRequestSchema = z
   });
 export type MePatchRequest = z.infer<typeof MePatchRequestSchema>;
 
+/**
+ * DELETE /v1/me optional body. Mobile sends `appleAuthorizationCode` (from a fresh
+ * Sign in with Apple prompt) when the account has an Apple provider, so the API can
+ * revoke the Apple token (App Store guideline 5.1.1(v)). Omit for other providers.
+ */
+export const MeDeleteRequestSchema = z
+  .object({
+    appleAuthorizationCode: z.string().min(1).max(4096).optional(),
+  })
+  .strict();
+export type MeDeleteRequest = z.infer<typeof MeDeleteRequestSchema>;
+
 /** DELETE /v1/me */
 export const MeDeleteOkSchema = z.object({
   ok: z.literal(true),

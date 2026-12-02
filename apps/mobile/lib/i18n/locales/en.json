@@ -119,6 +119,7 @@
     "deleteConfirmAction": "Yes, delete my account",
     "deleteCancel": "Cancel",
     "deleteError": "Could not delete the account. Try again.",
+    "deleteAppleError": "Could not disconnect Sign in with Apple, so your account was not deleted. Try again.",
     "settingsError": "Could not save that setting. Try again."
   },
   "bugReport": {
@@ -178,6 +179,7 @@
       "provider_unavailable": "That sign-in method is not available on this device or build. Use email instead.",
       "provider_not_configured": "That sign-in method is not set up yet. Use email for now.",
       "cancelled": "Sign-in was cancelled.",
+      "apple_account_mismatch": "That Apple ID is not the one linked to this account. Choose the same Apple ID.",
       "unknown": "Something went wrong. Try again."
     }
   },

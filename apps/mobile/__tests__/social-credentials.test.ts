@@ -2,6 +2,8 @@ import { Platform } from 'react-native';
 
 import { AuthClientError } from '@/lib/auth/types';
 import {
+  appleRevocationCodeFor,
+  requestAppleRevocationCredential,
   requestAppleTokens,
   requestGoogleTokens,
   socialProvidersForPlatform,
@@ -9,7 +11,10 @@ import {
 
 const mockApple = {
   isAvailableAsync: jest.fn<Promise<boolean>, []>(),
-  signInAsync: jest.fn<Promise<{ identityToken: string | null }>, [unknown]>(),
+  signInAsync: jest.fn<
+    Promise<{ identityToken?: string | null; authorizationCode?: string | null; user?: string }>,
+    [unknown]
+  >(),
   AppleAuthenticationScope: { FULL_NAME: 0, EMAIL: 1 },
 };
 
@@ -93,6 +98,59 @@ describe('requestAppleTokens', () => {
   it('reports provider_unavailable when Sign in with Apple is not available', async () => {
     mockApple.isAvailableAsync.mockResolvedValue(false);
     await expect(codeOf(requestAppleTokens())).resolves.toBe('provider_unavailable');
+  });
+});
+
+describe('requestAppleRevocationCredential', () => {
+  it('returns the single-use authorization code and Apple user id', async () => {
+    mockApple.isAvailableAsync.mockResolvedValue(true);
+    mockApple.signInAsync.mockResolvedValue({ authorizationCode: 'code-1', user: 'apple-sub' });
+
+    await expect(requestAppleRevocationCredential()).resolves.toEqual({
+      authorizationCode: 'code-1',
+      appleUserId: 'apple-sub',
+    });
+  });
+
+  it('maps a cancelled sheet to "cancelled" and a missing code to "unknown"', async () => {
+    mockApple.isAvailableAsync.mockResolvedValue(true);
+    mockApple.signInAsync.mockRejectedValueOnce(
+      Object.assign(new Error('x'), { code: 'ERR_REQUEST_CANCELED' }),
+    );
+    await expect(codeOf(requestAppleRevocationCredential())).resolves.toBe('cancelled');
+
+    mockApple.signInAsync.mockResolvedValueOnce({ authorizationCode: null, user: 'apple-sub' });
+    await expect(codeOf(requestAppleRevocationCredential())).resolves.toBe('unknown');
+  });
+});
+
+describe('appleRevocationCodeFor', () => {
+  const credential = { authorizationCode: 'code-2', appleUserId: 'apple-sub' };
+
+  it('returns null without prompting when the user has no Apple provider', async () => {
+    const request = jest.fn(async () => credential);
+    await expect(
+      appleRevocationCodeFor([{ providerId: 'google.com', uid: 'g' }], request),
+    ).resolves.toBeNull();
+    await expect(appleRevocationCodeFor([], request)).resolves.toBeNull();
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('returns the code when the Apple user matches the linked provider', async () => {
+    await expect(
+      appleRevocationCodeFor(
+        [{ providerId: 'apple.com', uid: 'apple-sub' }],
+        async () => credential,
+      ),
+    ).resolves.toBe('code-2');
+  });
+
+  it('rejects a different Apple ID than the linked one', async () => {
+    await expect(
+      codeOf(
+        appleRevocationCodeFor([{ providerId: 'apple.com', uid: 'other' }], async () => credential),
+      ),
+    ).resolves.toBe('apple_account_mismatch');
   });
 });
 

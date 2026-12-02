@@ -130,3 +130,23 @@ describe('ApiEnv GITHUB_BUG_REPORT_TOKEN (T9.11)', () => {
     );
   });
 });
+
+describe('ApiEnv Apple revoke (WPO-125)', () => {
+  it('leaves Apple keys unset by default', () => {
+    const env = loadApiEnv({});
+    expect(env.APPLE_TEAM_ID).toBeUndefined();
+    expect(env.APPLE_KEY_ID).toBeUndefined();
+    expect(env.APPLE_PRIVATE_KEY).toBeUndefined();
+    expect(env.APPLE_CLIENT_ID).toBeUndefined();
+  });
+
+  it('passes through Apple keys when set', () => {
+    const env = loadApiEnv({
+      APPLE_TEAM_ID: 'TEAM123456',
+      APPLE_KEY_ID: 'KEY1234567',
+      APPLE_PRIVATE_KEY: '-----BEGIN PRIVATE KEY-----',
+      APPLE_CLIENT_ID: 'studio.arsalandev.wildwindow',
+    });
+    expect(env.APPLE_CLIENT_ID).toBe('studio.arsalandev.wildwindow');
+  });
+});
