@@ -196,6 +196,12 @@ Store submit profile (`submit.production`): iOS uploads to **TestFlight** only; 
 
 EAS Update URL in `app.config.ts`: `https://u.expo.dev/36e6ca10-4761-4338-b057-bee2208b142b` with `runtimeVersion.policy: 'appVersion'`.
 
+**OTA or new binary?** JS-only changes (screens, `lib/navigation-options.ts` header options, copy, styles) reach installed binaries with the same `version` through `publish-production-update.yml` (OTA, `production` channel). A new build is only needed for native changes: new native modules or plugins, `app.config.ts` native fields (entitlements, `infoPlist`, Firebase files), or an SDK / React Native upgrade. Navigation header options (`headerBackButtonDisplayMode`, `headerTransparent`) are JS props, so they ship OTA. An agent never runs `eas build`, `eas submit` or `eas workflow:run`; Arsalan triggers those.
+
+**Sentry env keys (mobile):** `EXPO_PUBLIC_SENTRY_DSN` (Plain, optional; set per EAS environment, see the variables table below and `.env.example`). `eas.json` `base` sets `SENTRY_DISABLE_AUTO_UPLOAD=true`, so builds do not upload source maps and need no `SENTRY_AUTH_TOKEN`. Events pass through `scrubSentryEvent` (no coordinates).
+
+**Native header conventions (iOS):** every pushed screen inherits `stackScreenOptions` (`headerBackButtonDisplayMode: 'minimal'`, `headerTransparent: false`) from the root `Stack`. On iOS 26 (Liquid Glass) the header is translucent unless `headerTransparent` is explicit, which puts scene content under the nav bar. Do not override these per screen; a test in `apps/mobile/__tests__/navigation-options.test.tsx` fails if a route does.
+
 ---
 
 ## EAS Workflows (build / submit / OTA)
