@@ -168,6 +168,7 @@
     "notConfigured": "اس بلڈ پر سائن ان ترتیب نہیں ہے۔ EXPO_PUBLIC_FIREBASE_CONFIG میں Firebase ویب-ایپ JSON رکھیں۔",
     "reportBugLink": "بگ رپورٹ کریں",
     "signedInAnonymous": "سائن ان",
+    "errorCode": "خرابی کوڈ: {{code}}",
     "errors": {
       "not_configured": "Firebase Auth ابھی ترتیب نہیں دی گئی۔",
       "invalid_email": "درست ای میل درج کریں۔",

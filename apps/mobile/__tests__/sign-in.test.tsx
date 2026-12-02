@@ -111,10 +111,12 @@ describe('Sign in (T6.7 S-02)', () => {
     },
   );
 
-  it('shows a clear error when a provider is not configured', async () => {
+  it('shows a clear error and diagnostic code when a provider is not configured', async () => {
     const authClient = createMockAuthClient({
       initialUser: null,
-      socialErrors: { google: new AuthClientError('provider_not_configured') },
+      socialErrors: {
+        google: new AuthClientError('provider_not_configured', undefined, 'google:10'),
+      },
     });
     const view = await renderWithProviders(<SignInForm />, { authClient });
 
@@ -131,6 +133,35 @@ describe('Sign in (T6.7 S-02)', () => {
     expect(
       view.getByText('That sign-in method is not set up yet. Use email for now.'),
     ).toBeTruthy();
+    expect(view.getByTestId('sign-in-error-code').props.children).toBe('Error code: google:10');
+  });
+
+  it('surfaces the diagnostic code on unexpected errors but hides it for wrong password', async () => {
+    const authClient = createMockAuthClient({
+      initialUser: null,
+      socialErrors: {
+        google: new AuthClientError('unknown', undefined, 'google:8'),
+      },
+    });
+    const view = await renderWithProviders(<SignInForm />, { authClient });
+
+    await waitFor(() => {
+      expect(view.getByTestId('sign-in-google')).toBeTruthy();
+    });
+    await act(async () => {
+      fireEvent.press(view.getByTestId('sign-in-google'));
+    });
+
+    await waitFor(() => {
+      expect(view.getByTestId('sign-in-error-code')).toBeTruthy();
+    });
+    expect(view.getByTestId('sign-in-error-code').props.children).toBe('Error code: google:8');
+
+    await fillAndSubmit(view, 'bad@example.com', 'secret12');
+    await waitFor(() => {
+      expect(view.getByText('Email or password is incorrect.')).toBeTruthy();
+    });
+    expect(view.queryByTestId('sign-in-error-code')).toBeNull();
   });
 
   it('stays quiet when the user cancels the native sheet', async () => {

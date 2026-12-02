@@ -152,3 +152,10 @@ export function authErrorCode(error: unknown): AuthErrorCode {
   }
   return 'unknown';
 }
+
+export function authErrorDetailCode(error: unknown): string | undefined {
+  if (error instanceof AuthClientError) {
+    return error.detailCode;
+  }
+  return undefined;
+}

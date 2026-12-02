@@ -13,9 +13,17 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { Text, View, useThemeColor } from '@/components/Themed';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
-import { authErrorCode, useAuth } from '@/lib/auth/auth-context';
+import { authErrorCode, authErrorDetailCode, useAuth } from '@/lib/auth/auth-context';
 import type { AuthErrorCode, SocialProvider } from '@/lib/auth/types';
 import { getLayoutDirection } from '@/lib/i18n';
+
+/** Error categories where a short non-PII diagnostic code helps debug config/device issues. */
+const DIAGNOSTIC_ERROR_CODES: ReadonlySet<AuthErrorCode> = new Set([
+  'unknown',
+  'not_configured',
+  'provider_not_configured',
+  'provider_unavailable',
+]);
 
 export type SignInFormProps = {
   readonly onSignedIn?: () => void;
@@ -81,11 +89,23 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [errorCode, setErrorCode] = useState<AuthErrorCode | null>(null);
+  const [errorDetailCode, setErrorDetailCode] = useState<string | null>(null);
 
   const canSubmit = email.trim().length > 0 && password.length >= 6 && !busy;
 
+  function recordError(error: unknown, ignoreCancelled: boolean): void {
+    const code = authErrorCode(error);
+    if (ignoreCancelled && code === 'cancelled') {
+      return;
+    }
+    setErrorCode(code);
+    const detail = authErrorDetailCode(error);
+    setErrorDetailCode(detail !== undefined && DIAGNOSTIC_ERROR_CODES.has(code) ? detail : null);
+  }
+
   async function submit() {
     setErrorCode(null);
+    setErrorDetailCode(null);
     setBusy(true);
     try {
       if (mode === 'sign_in') {
@@ -95,7 +115,7 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
       }
       onSignedIn?.();
     } catch (error: unknown) {
-      setErrorCode(authErrorCode(error));
+      recordError(error, false);
     } finally {
       setBusy(false);
     }
@@ -103,15 +123,13 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
 
   async function submitSocial(provider: SocialProvider) {
     setErrorCode(null);
+    setErrorDetailCode(null);
     setBusy(true);
     try {
       await signInWithProvider(provider);
       onSignedIn?.();
     } catch (error: unknown) {
-      const code = authErrorCode(error);
-      if (code !== 'cancelled') {
-        setErrorCode(code);
-      }
+      recordError(error, true);
     } finally {
       setBusy(false);
     }
@@ -162,9 +180,20 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
       />
 
       {errorCode !== null ? (
-        <Text style={[styles.error, { color: danger }]} testID="sign-in-error">
-          {t(`auth.errors.${errorCode}`)}
-        </Text>
+        <View style={styles.errorGroup}>
+          <Text style={[styles.error, { color: danger }]} testID="sign-in-error">
+            {t(`auth.errors.${errorCode}`)}
+          </Text>
+          {errorDetailCode !== null ? (
+            <Text
+              style={[styles.errorCode, { color: muted }]}
+              selectable
+              testID="sign-in-error-code"
+            >
+              {t('auth.errorCode', { code: errorDetailCode })}
+            </Text>
+          ) : null}
+        </View>
       ) : null}
 
       <PrimaryButton
@@ -184,6 +213,7 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
         accessibilityRole="button"
         onPress={() => {
           setErrorCode(null);
+          setErrorDetailCode(null);
           setMode((prev) => (prev === 'sign_in' ? 'create' : 'sign_in'));
         }}
         testID="sign-in-toggle-mode"
@@ -275,9 +305,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     fontSize: 16,
   },
+  errorGroup: {
+    gap: 2,
+  },
   error: {
     fontSize: 14,
     lineHeight: 20,
+  },
+  errorCode: {
+    fontSize: 12,
+    lineHeight: 16,
   },
   submit: {
     marginTop: 8,
