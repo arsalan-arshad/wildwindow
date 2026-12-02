@@ -1,0 +1,16 @@
+# OTA update to the production channel (JS/asset-only; no new store binary).
+# Only reaches installed builds whose runtime version (app version) matches.
+# Manual: cd apps/mobile && eas workflow:run .eas/workflows/publish-production-update.yml
+name: Publish production update
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  update_production:
+    name: Publish production OTA
+    type: update
+    environment: production
+    params:
+      channel: production
+      platform: all

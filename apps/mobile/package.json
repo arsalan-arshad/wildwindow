@@ -13,7 +13,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "jest",
     "config:check": "expo config --json",
-    "export:web": "expo export --platform web"
+    "export:web": "expo export --platform web",
+    "eas-build-post-install": "cd ../.. && pnpm turbo run build --filter='mobile^...'"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.1.1",

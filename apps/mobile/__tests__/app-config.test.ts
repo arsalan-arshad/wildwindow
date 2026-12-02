@@ -161,6 +161,7 @@ describe('app.config (eas init / expo config)', () => {
       'build-preview.yml',
       'deploy-to-production.yml',
       'publish-preview-update.yml',
+      'publish-production-update.yml',
     ]) {
       expect(fs.existsSync(path.join(workflows, name))).toBe(true);
     }
@@ -252,5 +253,106 @@ describe('app.config (eas init / expo config)', () => {
         }
       }
     }
+  });
+
+  it('wires store-ready eas.json: environments, live https API, TestFlight/Play-draft submit', () => {
+    const fs = jest.requireActual('fs') as {
+      readFileSync: (filePath: string, encoding: string) => string;
+    };
+    const path = jest.requireActual('path') as {
+      join: (...parts: string[]) => string;
+    };
+    type Profile = {
+      extends?: string;
+      environment?: string;
+      env?: Record<string, string>;
+      android?: { buildType?: string };
+    };
+    const eas = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'eas.json'), 'utf8')) as {
+      build: Record<string, Profile>;
+      submit: { production: { android?: { track?: string; releaseStatus?: string } } };
+    };
+    for (const name of ['development', 'preview', 'production']) {
+      expect(eas.build[name]?.extends).toBe('base');
+      expect(eas.build[name]?.environment).toBe(name);
+    }
+    for (const name of ['preview', 'production']) {
+      expect(eas.build[name]?.env?.['EXPO_PUBLIC_API_URL']).toMatch(/^https:\/\//);
+      expect(eas.build[name]?.env?.['EXPO_PUBLIC_SITE_URL']).toMatch(/^https:\/\//);
+    }
+    expect(eas.build['production']?.android?.buildType).toBe('app-bundle');
+    expect(eas.submit.production.android?.track).toBe('internal');
+    expect(eas.submit.production.android?.releaseStatus).toBe('draft');
+
+    const pkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8')) as {
+      scripts?: Record<string, string>;
+    };
+    expect(pkg.scripts?.['eas-build-post-install']).toContain(
+      "turbo run build --filter='mobile^...'",
+    );
+  });
+
+  describe('store build config', () => {
+    const run = (extraEnv: Record<string, string>) => {
+      const { execFileSync } = jest.requireActual('child_process') as {
+        execFileSync: (file: string, args: string[], options: Record<string, unknown>) => string;
+      };
+      const path = jest.requireActual('path') as { join: (...parts: string[]) => string };
+      const { createRequire } = jest.requireActual('module') as {
+        createRequire: (filename: string) => { resolve: (id: string) => string };
+      };
+      const mobileRoot = process.cwd();
+      const requireFromMobile = createRequire(path.join(mobileRoot, 'package.json'));
+      const env: Record<string, string | undefined> = { ...process.env };
+      for (const key of Object.keys(env)) {
+        if (key.startsWith('EXPO_PUBLIC_') || key.startsWith('EAS_BUILD')) {
+          delete env[key];
+        }
+      }
+      return execFileSync(
+        process.execPath,
+        [requireFromMobile.resolve('expo/bin/cli'), 'config', '--json'],
+        {
+          cwd: mobileRoot,
+          env: { ...env, ...extraEnv },
+          encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'pipe'],
+          maxBuffer: 4 * 1024 * 1024,
+        },
+      );
+    };
+
+    it('sets versioning, export compliance and a minimal Android permission list', () => {
+      const parsed = JSON.parse(run({})) as {
+        version: string;
+        ios?: { infoPlist?: Record<string, unknown> };
+        android?: { permissions?: string[]; blockedPermissions?: string[] };
+        extra?: { apiUrl?: string };
+      };
+      expect(parsed.version).toMatch(/^\d+\.\d+\.\d+$/);
+      expect(parsed.version).not.toBe('0.0.0');
+      expect(parsed.ios?.infoPlist?.['ITSAppUsesNonExemptEncryption']).toBe(false);
+      expect(parsed.android?.blockedPermissions).toEqual(
+        expect.arrayContaining(['android.permission.RECORD_AUDIO', 'android.permission.CAMERA']),
+      );
+      expect(parsed.extra?.apiUrl).toBe('http://localhost:3001');
+    });
+
+    it('fails a production EAS build without an https EXPO_PUBLIC_API_URL', () => {
+      expect(() => run({ EAS_BUILD_PROFILE: 'production' })).toThrow();
+      expect(() =>
+        run({ EAS_BUILD_PROFILE: 'production', EXPO_PUBLIC_API_URL: 'http://localhost:3001' }),
+      ).toThrow();
+    });
+
+    it('accepts a production EAS build with the live https API URL', () => {
+      const parsed = JSON.parse(
+        run({
+          EAS_BUILD_PROFILE: 'production',
+          EXPO_PUBLIC_API_URL: 'https://api.example.test',
+        }),
+      ) as { extra?: { apiUrl?: string } };
+      expect(parsed.extra?.apiUrl).toBe('https://api.example.test');
+    });
   });
 });
