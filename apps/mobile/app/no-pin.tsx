@@ -9,7 +9,7 @@ export default function NoPinScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Stack.Screen options={{ title: t('noPin.title'), headerBackTitle: t('onboarding.back') }} />
+      <Stack.Screen options={{ title: t('noPin.title') }} />
       <NoPinPromise />
     </View>
   );

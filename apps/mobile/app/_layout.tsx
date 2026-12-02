@@ -10,6 +10,7 @@ import { useColorScheme } from '@/components/useColorScheme';
 import { View } from '@/components/Themed';
 import Colors from '@/constants/Colors';
 import { initAnalytics } from '@/lib/analytics';
+import { stackScreenOptions } from '@/lib/navigation-options';
 import { initSentry } from '@/lib/sentry';
 import { usePreferences } from '@/lib/preferences-context';
 import { AppProviders } from '@/providers/app-providers';
@@ -118,7 +119,7 @@ function RootLayoutNav() {
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkNavTheme : LightNavTheme}>
-      <Stack>
+      <Stack screenOptions={stackScreenOptions}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />
         <Stack.Screen name="no-pin" options={{ presentation: 'card' }} />
