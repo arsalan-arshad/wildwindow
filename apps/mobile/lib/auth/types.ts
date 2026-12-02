@@ -27,13 +27,30 @@ export type AuthErrorCode =
 
 export type SocialProvider = 'apple' | 'google';
 
+/** Safe diagnostic code allowlist: short identifier only (never emails, tokens, messages, or coordinates). */
+const SAFE_DETAIL_CODE_RE = /^[A-Za-z0-9_./:-]{1,64}$/;
+
+export function sanitizeAuthDetailCode(raw: string | undefined): string | undefined {
+  if (raw === undefined) {
+    return undefined;
+  }
+  const trimmed = raw.trim();
+  return SAFE_DETAIL_CODE_RE.test(trimmed) ? trimmed : undefined;
+}
+
 export class AuthClientError extends Error {
   readonly code: AuthErrorCode;
+  /**
+   * Non-PII diagnostic code from the native SDK or Firebase
+   * (for example `google:10`, `google:12500`, `firebase:auth/invalid-credential`).
+   */
+  readonly detailCode: string | undefined;
 
-  constructor(code: AuthErrorCode, message?: string) {
+  constructor(code: AuthErrorCode, message?: string, detailCode?: string) {
     super(message ?? code);
     this.name = 'AuthClientError';
     this.code = code;
+    this.detailCode = sanitizeAuthDetailCode(detailCode);
   }
 }
 
