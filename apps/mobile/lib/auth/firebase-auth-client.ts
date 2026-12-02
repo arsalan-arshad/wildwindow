@@ -27,6 +27,7 @@ import {
 } from '@/lib/auth/social-credentials';
 import { AuthClientError, type AuthClient, type AuthUser } from '@/lib/auth/types';
 import { deviceStorage } from '@/lib/device-storage';
+import { captureException } from '@/lib/sentry';
 
 type AsyncStorageLike = {
   getItem: (key: string) => Promise<string | null>;
@@ -169,7 +170,32 @@ export function createFirebaseAuthClient(
     socialProviders: socialProvidersForPlatform(),
 
     async signInWithProvider(provider) {
-      const tokens = await tokenSource[provider]();
+      const reportFailure = (
+        mapped: AuthClientError,
+        stage: 'native' | 'firebase',
+      ): AuthClientError => {
+        if (mapped.code !== 'cancelled') {
+          captureException(mapped, {
+            provider,
+            stage,
+            authErrorCode: mapped.code,
+            ...(mapped.detailCode !== undefined ? { detailCode: mapped.detailCode } : {}),
+          });
+        }
+        return mapped;
+      };
+
+      let tokens;
+      try {
+        tokens = await tokenSource[provider]();
+      } catch (error: unknown) {
+        const mapped =
+          error instanceof AuthClientError
+            ? error
+            : new AuthClientError('unknown', undefined, `${provider}:unknown`);
+        throw reportFailure(mapped, 'native');
+      }
+
       try {
         const credential =
           provider === 'apple'
@@ -182,9 +208,26 @@ export function createFirebaseAuthClient(
         return toAuthUser(result.user);
       } catch (error: unknown) {
         if (isFirebaseCode(error, 'auth/operation-not-allowed')) {
-          throw new AuthClientError('provider_not_configured');
+          throw reportFailure(
+            new AuthClientError(
+              'provider_not_configured',
+              undefined,
+              'firebase:auth/operation-not-allowed',
+            ),
+            'firebase',
+          );
         }
-        throw mapFirebaseAuthError(error);
+        if (isFirebaseCode(error, 'auth/invalid-credential')) {
+          throw reportFailure(
+            new AuthClientError(
+              'provider_not_configured',
+              undefined,
+              'firebase:auth/invalid-credential',
+            ),
+            'firebase',
+          );
+        }
+        throw reportFailure(mapFirebaseAuthError(error), 'firebase');
       }
     },
 

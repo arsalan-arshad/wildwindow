@@ -29,10 +29,28 @@ export function socialProvidersForPlatform(os: string = Platform.OS): readonly S
 function errorCodeOf(error: unknown): string | undefined {
   if (typeof error === 'object' && error !== null && 'code' in error) {
     const code = (error as { code: unknown }).code;
-    return typeof code === 'string' ? code : undefined;
+    if (typeof code === 'string') {
+      return code;
+    }
+    if (typeof code === 'number' && Number.isFinite(code)) {
+      return String(code);
+    }
   }
   return undefined;
 }
+
+/**
+ * Android Google Play Services / GoogleSignInStatusCodes numeric codes
+ * returned by `@react-native-google-signin/google-signin` on Android.
+ * See `CommonStatusCodes` and `GoogleSignInStatusCodes`.
+ */
+const GOOGLE_ANDROID_CODE = {
+  NETWORK_ERROR: '7',
+  DEVELOPER_ERROR: '10',
+  TIMEOUT: '15',
+  SIGN_IN_FAILED: '12500',
+  SIGN_IN_CANCELLED: '12501',
+} as const;
 
 function randomNonce(bytes: Uint8Array): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
@@ -78,17 +96,22 @@ export async function requestAppleTokens(): Promise<SocialTokens> {
       nonce: hashedNonce,
     });
     if (credential.identityToken === null) {
-      throw new AuthClientError('unknown');
+      throw new AuthClientError('unknown', undefined, 'apple:no_identity_token');
     }
     return { idToken: credential.identityToken, rawNonce };
   } catch (error: unknown) {
     if (error instanceof AuthClientError) {
       throw error;
     }
-    if (errorCodeOf(error) === 'ERR_REQUEST_CANCELED') {
+    const code = errorCodeOf(error);
+    if (code === 'ERR_REQUEST_CANCELED') {
       throw new AuthClientError('cancelled');
     }
-    throw new AuthClientError('unknown');
+    throw new AuthClientError(
+      'unknown',
+      undefined,
+      code !== undefined ? `apple:${code}` : 'apple:unknown',
+    );
   }
 }
 
@@ -117,17 +140,22 @@ export async function requestAppleRevocationCredential(): Promise<AppleRevocatio
   try {
     const credential = await AppleAuthentication.signInAsync({ requestedScopes: [] });
     if (credential.authorizationCode === null) {
-      throw new AuthClientError('unknown');
+      throw new AuthClientError('unknown', undefined, 'apple:no_auth_code');
     }
     return { authorizationCode: credential.authorizationCode, appleUserId: credential.user };
   } catch (error: unknown) {
     if (error instanceof AuthClientError) {
       throw error;
     }
-    if (errorCodeOf(error) === 'ERR_REQUEST_CANCELED') {
+    const code = errorCodeOf(error);
+    if (code === 'ERR_REQUEST_CANCELED') {
       throw new AuthClientError('cancelled');
     }
-    throw new AuthClientError('unknown');
+    throw new AuthClientError(
+      'unknown',
+      undefined,
+      code !== undefined ? `apple:${code}` : 'apple:unknown',
+    );
   }
 }
 
@@ -158,7 +186,7 @@ export async function requestGoogleTokens(): Promise<SocialTokens> {
 
   const webClientId = readGoogleWebClientId();
   if (webClientId === undefined && Platform.OS === 'android') {
-    throw new AuthClientError('provider_not_configured');
+    throw new AuthClientError('provider_not_configured', undefined, 'google:missing_web_client_id');
   }
 
   try {
@@ -171,8 +199,8 @@ export async function requestGoogleTokens(): Promise<SocialTokens> {
       throw new AuthClientError('cancelled');
     }
     const idToken = response.data.idToken;
-    if (idToken === null) {
-      throw new AuthClientError('provider_not_configured');
+    if (idToken === null || idToken === undefined || idToken.trim().length === 0) {
+      throw new AuthClientError('provider_not_configured', undefined, 'google:no_id_token');
     }
     return { idToken };
   } catch (error: unknown) {
@@ -180,13 +208,23 @@ export async function requestGoogleTokens(): Promise<SocialTokens> {
       throw error;
     }
     const code = errorCodeOf(error);
-    if (code === statusCodes.SIGN_IN_CANCELLED) {
+    const detailCode = code !== undefined ? `google:${code}` : 'google:unknown';
+    if (code === statusCodes.SIGN_IN_CANCELLED || code === GOOGLE_ANDROID_CODE.SIGN_IN_CANCELLED) {
       throw new AuthClientError('cancelled');
     }
     if (code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
-      throw new AuthClientError('provider_unavailable');
+      throw new AuthClientError('provider_unavailable', undefined, detailCode);
     }
-    throw new AuthClientError('unknown');
+    if (code === GOOGLE_ANDROID_CODE.NETWORK_ERROR || code === GOOGLE_ANDROID_CODE.TIMEOUT) {
+      throw new AuthClientError('network', undefined, detailCode);
+    }
+    if (
+      code === GOOGLE_ANDROID_CODE.DEVELOPER_ERROR ||
+      code === GOOGLE_ANDROID_CODE.SIGN_IN_FAILED
+    ) {
+      throw new AuthClientError('provider_not_configured', undefined, detailCode);
+    }
+    throw new AuthClientError('unknown', undefined, detailCode);
   }
 }
 

@@ -47,6 +47,9 @@ export function mapFirebaseAuthError(error: unknown): AuthClientError {
       break;
     case 'auth/operation-not-allowed':
     case 'auth/configuration-not-found':
+    case 'auth/app-not-authorized':
+    case 'auth/unauthorized-domain':
+    case 'auth/invalid-api-key':
       code = 'not_configured';
       break;
     case 'auth/account-exists-with-different-credential':
@@ -56,5 +59,6 @@ export function mapFirebaseAuthError(error: unknown): AuthClientError {
       code = 'unknown';
   }
 
-  return new AuthClientError(code);
+  const detailCode = firebaseCode !== undefined ? `firebase:${firebaseCode}` : undefined;
+  return new AuthClientError(code, undefined, detailCode);
 }

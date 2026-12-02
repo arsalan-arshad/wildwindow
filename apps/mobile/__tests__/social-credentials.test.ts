@@ -51,13 +51,20 @@ jest.mock('@react-native-google-signin/google-signin', () => ({
   },
 }));
 
-async function codeOf(promise: Promise<unknown>): Promise<string | undefined> {
+async function errorOf(promise: Promise<unknown>): Promise<AuthClientError | undefined> {
   try {
     await promise;
     return undefined;
   } catch (error: unknown) {
-    return error instanceof AuthClientError ? error.code : 'not-auth-error';
+    if (error instanceof AuthClientError) {
+      return error;
+    }
+    throw new Error(`Expected AuthClientError, received ${String(error)}`);
   }
+}
+
+async function codeOf(promise: Promise<unknown>): Promise<string | undefined> {
+  return (await errorOf(promise))?.code;
 }
 
 beforeEach(() => {
@@ -173,19 +180,47 @@ describe('requestGoogleTokens', () => {
     await expect(codeOf(requestGoogleTokens())).resolves.toBe('cancelled');
   });
 
-  it('reports provider_not_configured when Google returns no ID token', async () => {
+  it('reports provider_not_configured with detailCode when Google returns no ID token', async () => {
     process.env['EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID'] = 'web-client.apps.googleusercontent.com';
     mockGoogle.hasPlayServices.mockResolvedValue(true);
     mockGoogle.signIn.mockResolvedValue({ type: 'success', data: { idToken: null } });
-    await expect(codeOf(requestGoogleTokens())).resolves.toBe('provider_not_configured');
+    const err = await errorOf(requestGoogleTokens());
+    expect(err?.code).toBe('provider_not_configured');
+    expect(err?.detailCode).toBe('google:no_id_token');
   });
+
+  it.each([
+    ['10', 'provider_not_configured', 'google:10'],
+    [10, 'provider_not_configured', 'google:10'],
+    ['12500', 'provider_not_configured', 'google:12500'],
+    ['7', 'network', 'google:7'],
+    ['15', 'network', 'google:15'],
+    ['12501', 'cancelled', undefined],
+    ['PLAY_SERVICES_NOT_AVAILABLE', 'provider_unavailable', 'google:PLAY_SERVICES_NOT_AVAILABLE'],
+    ['8', 'unknown', 'google:8'],
+  ] as const)(
+    'maps Android Google native code %p -> %s (%s)',
+    async (nativeCode, expectedCode, expectedDetail) => {
+      process.env['EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID'] = 'web-client.apps.googleusercontent.com';
+      mockGoogle.hasPlayServices.mockResolvedValue(true);
+      mockGoogle.signIn.mockRejectedValue(
+        Object.assign(new Error('native google error'), { code: nativeCode }),
+      );
+
+      const err = await errorOf(requestGoogleTokens());
+      expect(err?.code).toBe(expectedCode);
+      expect(err?.detailCode).toBe(expectedDetail);
+    },
+  );
 });
 
 describe('requestGoogleTokens on Android without a web client id', () => {
-  it('fails with provider_not_configured before opening the native sheet', async () => {
+  it('fails with provider_not_configured and detailCode before opening the native sheet', async () => {
     jest.replaceProperty(Platform, 'OS', 'android');
     try {
-      await expect(codeOf(requestGoogleTokens())).resolves.toBe('provider_not_configured');
+      const err = await errorOf(requestGoogleTokens());
+      expect(err?.code).toBe('provider_not_configured');
+      expect(err?.detailCode).toBe('google:missing_web_client_id');
       expect(mockGoogle.signIn).not.toHaveBeenCalled();
     } finally {
       jest.restoreAllMocks();
