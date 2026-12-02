@@ -1,33 +1,40 @@
+import * as Sentry from '@sentry/nextjs';
 import { scrubSentryEvent } from '@wildwindow/shared/sentry-scrub';
+import type { Instrumentation } from 'next';
 
 export type SentryLikeError = Error | string | unknown;
 
-let enabled = false;
+let initializedDsn: string | undefined;
 
 function readDsn(): string | undefined {
-  const fromPublic = process.env['NEXT_PUBLIC_SENTRY_DSN']?.trim();
-  if (fromPublic !== undefined && fromPublic.length > 0) {
-    return fromPublic;
+  if (typeof window !== 'undefined') {
+    const fromPublic = process.env['NEXT_PUBLIC_SENTRY_DSN']?.trim();
+    return fromPublic !== undefined && fromPublic.length > 0 ? fromPublic : undefined;
   }
+
   const fromServer = process.env['SENTRY_DSN']?.trim();
   if (fromServer !== undefined && fromServer.length > 0) {
     return fromServer;
   }
-  return undefined;
+  const fromPublic = process.env['NEXT_PUBLIC_SENTRY_DSN']?.trim();
+  return fromPublic !== undefined && fromPublic.length > 0 ? fromPublic : undefined;
 }
 
 /**
- * Init Sentry for the Next.js app (T9.1). Safe no-op without a DSN.
- * Client and server both call this; the SDK is imported dynamically.
+ * Init Sentry for the Next.js app (T9.1). Safe no-op without a DSN, idempotent
+ * per DSN so StrictMode / repeat calls do not double-initialize the SDK.
+ * Synchronous so browser init runs before React hydration and first paint.
  */
-export async function initSentry(): Promise<void> {
+export function initSentry(): void {
   const dsn = readDsn();
-  enabled = dsn !== undefined;
-  if (!enabled || dsn === undefined) {
+  if (dsn === undefined) {
+    initializedDsn = undefined;
+    return;
+  }
+  if (initializedDsn === dsn) {
     return;
   }
 
-  const Sentry = await import('@sentry/nextjs');
   Sentry.init({
     dsn,
     environment: process.env['NODE_ENV'] ?? 'development',
@@ -40,24 +47,46 @@ export async function initSentry(): Promise<void> {
         event as unknown as Record<string, unknown>,
       ) as unknown as typeof event;
     },
+    beforeSendTransaction(event) {
+      return scrubSentryEvent(
+        event as unknown as Record<string, unknown>,
+      ) as unknown as typeof event;
+    },
   });
+  initializedDsn = dsn;
 }
 
 export function isSentryEnabled(): boolean {
-  return enabled;
+  return initializedDsn !== undefined;
 }
 
-export async function captureException(
-  error: SentryLikeError,
-  context?: Record<string, unknown>,
-): Promise<void> {
-  if (!enabled) {
+export function captureException(error: SentryLikeError, context?: Record<string, unknown>): void {
+  if (initializedDsn === undefined) {
+    initSentry();
+  }
+  if (initializedDsn === undefined) {
     if (process.env['NODE_ENV'] !== 'production') {
       const message = error instanceof Error ? error.message : String(error);
       console.warn('[sentry]', message, context ?? {});
     }
     return;
   }
-  const Sentry = await import('@sentry/nextjs');
   Sentry.captureException(error, context !== undefined ? { extra: context } : undefined);
 }
+
+/**
+ * Forward Next.js `onRequestError` server/route errors to Sentry when enabled.
+ */
+export const captureRequestError: Instrumentation.onRequestError = (
+  error,
+  request,
+  errorContext,
+) => {
+  if (initializedDsn === undefined) {
+    initSentry();
+  }
+  if (initializedDsn === undefined) {
+    return;
+  }
+  Sentry.captureRequestError(error, request, errorContext);
+};

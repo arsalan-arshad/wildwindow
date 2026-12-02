@@ -51,6 +51,12 @@ describe('Railway web image (standalone server.js is CommonJS)', () => {
     expect(buildCode).toMatch(/ENV\s+NEXT_PUBLIC_SITE_URL=/);
     expect(buildCode).toMatch(/ARG\s+NEXT_PUBLIC_FIREBASE_CONFIG/);
     expect(buildCode).toMatch(/ENV\s+NEXT_PUBLIC_FIREBASE_CONFIG=/);
+    expect(buildCode).toMatch(/ARG\s+NEXT_PUBLIC_SENTRY_DSN/);
+    expect(buildCode).toMatch(/ENV\s+NEXT_PUBLIC_SENTRY_DSN=/);
+    expect(buildCode).toMatch(/ARG\s+NEXT_PUBLIC_POSTHOG_KEY/);
+    expect(buildCode).toMatch(/ENV\s+NEXT_PUBLIC_POSTHOG_KEY=/);
+    expect(buildCode).toMatch(/ARG\s+NEXT_PUBLIC_POSTHOG_HOST/);
+    expect(buildCode).toMatch(/ENV\s+NEXT_PUBLIC_POSTHOG_HOST=/);
   });
 
   it('root package.json still declares type module (the bug we guard against)', () => {

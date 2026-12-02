@@ -29,7 +29,7 @@ Email/password and the Firebase JS client need the **web** app config JSON strin
 EXPO_PUBLIC_FIREBASE_CONFIG='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'
 ```
 
-Put it in the repo-root `.env` (gitignored) for local `expo start`, or in EAS env for builds. Not a service-account secret — still never commit a filled `.env`.
+Put it in `apps/mobile/.env` (gitignored — Expo loads `.env` from the mobile project root, not the monorepo root) for local `expo start`, or in EAS env for builds/OTA. Not a service-account secret — still never commit a filled `.env`.
 
 ## Apple and Google sign-in
 
