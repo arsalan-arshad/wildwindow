@@ -16,6 +16,7 @@ import {
   type AuthState,
   type AuthStatus,
   type AuthUser,
+  type SocialProvider,
 } from '@/lib/auth/types';
 
 export type AuthContextValue = AuthState & {
@@ -25,8 +26,9 @@ export type AuthContextValue = AuthState & {
   readonly signInWithEmailPassword: (email: string, password: string) => Promise<void>;
   readonly createAccountWithEmailPassword: (email: string, password: string) => Promise<void>;
   readonly signOut: () => Promise<void>;
-  /** Apple / Google need an EAS development build (ARCHITECTURE §8). */
-  readonly socialProvidersAvailable: false;
+  /** Providers to offer on this platform (Apple is iOS-only). */
+  readonly socialProviders: readonly SocialProvider[];
+  readonly signInWithProvider: (provider: SocialProvider) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -91,6 +93,13 @@ export function AuthProvider({ children, client: clientOverride }: AuthProviderP
     [client],
   );
 
+  const signInWithProvider = useCallback(
+    async (provider: SocialProvider) => {
+      await client.signInWithProvider(provider);
+    },
+    [client],
+  );
+
   const signOut = useCallback(async () => {
     await client.signOut();
   }, [client]);
@@ -105,7 +114,8 @@ export function AuthProvider({ children, client: clientOverride }: AuthProviderP
       signInWithEmailPassword,
       createAccountWithEmailPassword,
       signOut,
-      socialProvidersAvailable: false,
+      socialProviders: client.socialProviders,
+      signInWithProvider,
     }),
     [
       status,
@@ -114,6 +124,7 @@ export function AuthProvider({ children, client: clientOverride }: AuthProviderP
       getIdToken,
       signInWithEmailPassword,
       createAccountWithEmailPassword,
+      signInWithProvider,
       signOut,
     ],
   );

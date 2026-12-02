@@ -2,9 +2,12 @@ import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import * as firebaseAuth from 'firebase/auth';
 import {
   createUserWithEmailAndPassword,
+  GoogleAuthProvider,
   getAuth,
   initializeAuth,
+  OAuthProvider,
   onAuthStateChanged,
+  signInWithCredential,
   signInWithEmailAndPassword,
   signOut as firebaseSignOut,
   type Auth,
@@ -15,6 +18,11 @@ import { Platform } from 'react-native';
 
 import { readFirebaseWebConfig } from '@/lib/auth/firebase-config';
 import { mapFirebaseAuthError } from '@/lib/auth/map-firebase-error';
+import {
+  nativeSocialTokenSource,
+  socialProvidersForPlatform,
+  type SocialTokenSource,
+} from '@/lib/auth/social-credentials';
 import { AuthClientError, type AuthClient, type AuthUser } from '@/lib/auth/types';
 import { deviceStorage } from '@/lib/device-storage';
 
@@ -92,13 +100,24 @@ function getOrInitAuth(app: FirebaseApp): Auth {
   }
 }
 
+function isFirebaseCode(error: unknown, code: string): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code: unknown }).code === code
+  );
+}
+
 let cachedClient: AuthClient | null | undefined;
 
 /**
  * Firebase JS Auth client (email/password). Returns null when
  * `EXPO_PUBLIC_FIREBASE_CONFIG` is missing or invalid.
  */
-export function createFirebaseAuthClient(): AuthClient | null {
+export function createFirebaseAuthClient(
+  tokenSource: SocialTokenSource = nativeSocialTokenSource,
+): AuthClient | null {
   const app = getOrInitApp();
   if (app === null) {
     return null;
@@ -145,6 +164,28 @@ export function createFirebaseAuthClient(): AuthClient | null {
       }
     },
 
+    socialProviders: socialProvidersForPlatform(),
+
+    async signInWithProvider(provider) {
+      const tokens = await tokenSource[provider]();
+      try {
+        const credential =
+          provider === 'apple'
+            ? new OAuthProvider('apple.com').credential({
+                idToken: tokens.idToken,
+                ...(tokens.rawNonce !== undefined ? { rawNonce: tokens.rawNonce } : {}),
+              })
+            : GoogleAuthProvider.credential(tokens.idToken);
+        const result = await signInWithCredential(auth, credential);
+        return toAuthUser(result.user);
+      } catch (error: unknown) {
+        if (isFirebaseCode(error, 'auth/operation-not-allowed')) {
+          throw new AuthClientError('provider_not_configured');
+        }
+        throw mapFirebaseAuthError(error);
+      }
+    },
+
     async signOut() {
       try {
         await firebaseSignOut(auth);
@@ -185,6 +226,10 @@ export function unavailableAuthClient(): AuthClient {
       throw new AuthClientError('not_configured');
     },
     async createAccountWithEmailPassword() {
+      throw new AuthClientError('not_configured');
+    },
+    socialProviders: [],
+    async signInWithProvider() {
       throw new AuthClientError('not_configured');
     },
     async signOut() {

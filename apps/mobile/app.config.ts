@@ -53,6 +53,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     supportsTablet: true,
     bundleIdentifier: 'studio.arsalandev.wildwindow',
+    // Sign in with Apple capability (EAS syncs it to the App ID). Required while Google sign-in is offered.
+    usesAppleSignIn: true,
     googleServicesFile: iosGoogleServicesFile,
     infoPlist: {
       // Only standard HTTPS/TLS (exempt); avoids the export-compliance prompt on every upload.
@@ -90,6 +92,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-router',
     'expo-localization',
     '@sentry/react-native/expo',
+    'expo-apple-authentication',
+    // Reads the Firebase plist / google-services.json already wired above (adds the reversed-client URL scheme).
+    '@react-native-google-signin/google-signin',
     [
       'expo-location',
       {
@@ -129,6 +134,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     siteUrl: process.env['EXPO_PUBLIC_SITE_URL'] ?? 'https://wildwindow.arsalandev.studio',
     // Public web-app JSON (EXPO_PUBLIC_FIREBASE_CONFIG). Empty when unset.
     firebaseConfig: process.env['EXPO_PUBLIC_FIREBASE_CONFIG'] ?? '',
+    // Public Google OAuth *web* client ID (Firebase Console -> Auth -> Google). Required on Android.
+    googleWebClientId: process.env['EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID'] ?? '',
     eas: {
       projectId: EAS_PROJECT_ID,
     },

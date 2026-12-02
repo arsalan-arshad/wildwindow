@@ -56,13 +56,13 @@ Code defaults that match this origin:
 
 ### 3.1 Account / identity (Firebase Auth)
 
-| Data                                | Collected?                      | Purpose                     | Code paths                                                                                                               |
-| ----------------------------------- | ------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Email + password                    | Yes (MVP sign-in)               | Account creation / sign-in  | `apps/mobile/lib/auth/firebase-auth-client.ts` (`signInWithEmailAndPassword`, `createUserWithEmailAndPassword`)          |
-| Firebase UID                        | Yes                             | API identity                | Token → `apps/api/src/auth/firebase-auth.guard.ts` → `apps/api/src/auth/users.service.ts` `upsertFromToken`              |
-| Email + display name on `app.users` | Yes (from verified token)       | Ops, profile, admin         | `packages/db/src/schema/app.ts` (`users.email`, `users.displayName`, `users.firebaseUid`); `users.service.ts`            |
-| Apple / Google sign-in              | UI placeholders only; not wired | Future EAS native providers | `apps/mobile/components/auth/SignInForm.tsx` (sets `provider_unavailable`); note in `auth-context.tsx` / ARCHITECTURE §8 |
-| Phone / SMS auth                    | No                              | —                           | Not used (ARCHITECTURE §11 cost table)                                                                                   |
+| Data                                | Collected?                              | Purpose                                                                                                                 | Code paths                                                                                                      |
+| ----------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Email + password                    | Yes (MVP sign-in)                       | Account creation / sign-in                                                                                              | `apps/mobile/lib/auth/firebase-auth-client.ts` (`signInWithEmailAndPassword`, `createUserWithEmailAndPassword`) |
+| Firebase UID                        | Yes                                     | API identity                                                                                                            | Token → `apps/api/src/auth/firebase-auth.guard.ts` → `apps/api/src/auth/users.service.ts` `upsertFromToken`     |
+| Email + display name on `app.users` | Yes (from verified token)               | Ops, profile, admin                                                                                                     | `packages/db/src/schema/app.ts` (`users.email`, `users.displayName`, `users.firebaseUid`); `users.service.ts`   |
+| Apple / Google sign-in              | Wired (Firebase `signInWithCredential`) | Native modules in store builds; needs Firebase providers + client IDs ([EAS.md](./EAS.md#apple-and-google-sign-in-t67)) | `apps/mobile/lib/auth/social-credentials.ts`, `components/auth/SignInForm.tsx`                                  |
+| Phone / SMS auth                    | No                                      | —                                                                                                                       | Not used (ARCHITECTURE §11 cost table)                                                                          |
 
 Firebase is **identity only**; product data lives in Postgres (`docs/ARCHITECTURE.md` §2.2).
 

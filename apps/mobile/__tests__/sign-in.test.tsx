@@ -3,6 +3,7 @@ import { act, fireEvent, waitFor } from '@testing-library/react-native';
 
 import { SignInForm } from '@/components/auth/SignInForm';
 import ProfileScreen from '../app/(tabs)/profile';
+import { AuthClientError } from '@/lib/auth/types';
 import { createMockAuthClient } from '../testing/mock-auth-client';
 import { renderWithProviders } from '../testing/test-utils';
 
@@ -41,8 +42,8 @@ describe('Sign in (T6.7 S-02)', () => {
     await waitFor(() => {
       expect(view.getByTestId('sign-in-form')).toBeTruthy();
     });
-    expect(view.getByTestId('sign-in-apple').props.accessibilityState?.disabled).toBe(true);
-    expect(view.getByTestId('sign-in-google').props.accessibilityState?.disabled).toBe(true);
+    expect(view.getByTestId('sign-in-apple').props.accessibilityState?.disabled).toBeFalsy();
+    expect(view.getByTestId('sign-in-google').props.accessibilityState?.disabled).toBeFalsy();
 
     await fillAndSubmit(view, 'photographer@example.com', 'secret12');
 
@@ -84,6 +85,79 @@ describe('Sign in (T6.7 S-02)', () => {
     await waitFor(() => {
       expect(onSignedIn).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it.each([['sign-in-apple'], ['sign-in-google']])(
+    'signs in with %s and returns to the caller',
+    async (testID) => {
+      const authClient = createMockAuthClient({ initialUser: null });
+      const onSignedIn = jest.fn();
+      const view = await renderWithProviders(<SignInForm onSignedIn={onSignedIn} />, {
+        authClient,
+      });
+
+      await waitFor(() => {
+        expect(view.getByTestId(testID)).toBeTruthy();
+      });
+      await act(async () => {
+        fireEvent.press(view.getByTestId(testID));
+      });
+
+      await waitFor(() => {
+        expect(onSignedIn).toHaveBeenCalledTimes(1);
+      });
+      await expect(authClient.getIdToken()).resolves.toBe('mock-id-token');
+      expect(view.queryByTestId('sign-in-error')).toBeNull();
+    },
+  );
+
+  it('shows a clear error when a provider is not configured', async () => {
+    const authClient = createMockAuthClient({
+      initialUser: null,
+      socialErrors: { google: new AuthClientError('provider_not_configured') },
+    });
+    const view = await renderWithProviders(<SignInForm />, { authClient });
+
+    await waitFor(() => {
+      expect(view.getByTestId('sign-in-google')).toBeTruthy();
+    });
+    await act(async () => {
+      fireEvent.press(view.getByTestId('sign-in-google'));
+    });
+
+    await waitFor(() => {
+      expect(view.getByTestId('sign-in-error')).toBeTruthy();
+    });
+    expect(
+      view.getByText('That sign-in method is not set up yet. Use email for now.'),
+    ).toBeTruthy();
+  });
+
+  it('stays quiet when the user cancels the native sheet', async () => {
+    const authClient = createMockAuthClient({
+      initialUser: null,
+      socialErrors: { apple: new AuthClientError('cancelled') },
+    });
+    const view = await renderWithProviders(<SignInForm />, { authClient });
+
+    await waitFor(() => {
+      expect(view.getByTestId('sign-in-apple')).toBeTruthy();
+    });
+    await act(async () => {
+      fireEvent.press(view.getByTestId('sign-in-apple'));
+    });
+
+    expect(view.queryByTestId('sign-in-error')).toBeNull();
+  });
+
+  it('hides Apple on platforms that do not offer it (Android)', async () => {
+    const authClient = createMockAuthClient({ initialUser: null, socialProviders: ['google'] });
+    const view = await renderWithProviders(<SignInForm />, { authClient });
+
+    await waitFor(() => {
+      expect(view.getByTestId('sign-in-google')).toBeTruthy();
+    });
+    expect(view.queryByTestId('sign-in-apple')).toBeNull();
   });
 
   it('shows the not-configured state when Firebase is missing', async () => {
