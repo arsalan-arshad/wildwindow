@@ -118,18 +118,20 @@ Also add repository secret **`EXPO_TOKEN`** for [`.github/workflows/eas-build.ym
 The mobile app uses the **Firebase JS SDK** for email/password (T6.7). That needs the **web** app’s public config JSON string (not the native JSON/plist, not a service account):
 
 ```bash
-# repo-root .env (gitignored) or EAS string env for the mobile project
+# apps/mobile/.env (gitignored; Expo loads .env from the mobile project root, not repo root) or EAS string env
 EXPO_PUBLIC_FIREBASE_CONFIG={"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}
 ```
 
-| Key                                | Kind            | Where                                                            |
-| ---------------------------------- | --------------- | ---------------------------------------------------------------- |
-| `EXPO_PUBLIC_FIREBASE_CONFIG`      | Public (client) | Local `.env`, EAS env for mobile builds                          |
-| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Public (client) | Google sign-in; required on Android, optional on iOS (see below) |
-| `EXPO_PUBLIC_API_URL`              | Public          | API origin the app calls                                         |
-| `EXPO_PUBLIC_SITE_URL`             | Public          | Web origin for share-card OG images                              |
-| `FIREBASE_PROJECT_ID`              | Server          | API only (Railway) — T5.8                                        |
-| `FIREBASE_SERVICE_ACCOUNT_JSON`    | **Secret**      | API only — never on mobile / EAS client                          |
+| Key                                 | Kind            | Where                                                            |
+| ----------------------------------- | --------------- | ---------------------------------------------------------------- |
+| `EXPO_PUBLIC_FIREBASE_CONFIG`       | Public (client) | Local `apps/mobile/.env`, EAS env for mobile builds / OTA        |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`  | Public (client) | Google sign-in; required on Android, optional on iOS (see below) |
+| `EXPO_PUBLIC_API_URL`               | Public          | API origin the app calls                                         |
+| `EXPO_PUBLIC_SITE_URL`              | Public          | Web origin for share-card OG images                              |
+| `EXPO_PUBLIC_SENTRY_DSN`            | Public (client) | Mobile Sentry DSN (optional; inlined at JS bundle time)          |
+| `EXPO_PUBLIC_POSTHOG_KEY` / `_HOST` | Public (client) | Mobile PostHog EU key / host (optional; inlined at bundle time)  |
+| `FIREBASE_PROJECT_ID`               | Server          | API only (Railway) — T5.8                                        |
+| `FIREBASE_SERVICE_ACCOUNT_JSON`     | **Secret**      | API only — never on mobile / EAS client                          |
 
 Keys match [`.env.example`](../.env.example). Restrict the web API key in the Firebase console; still never commit filled env files.
 
@@ -237,7 +239,7 @@ EAS Update URL in `app.config.ts`: `https://u.expo.dev/36e6ca10-4761-4338-b057-b
 
 **OTA or new binary?** JS-only changes (screens, `lib/navigation-options.ts` header options, copy, styles) reach installed binaries with the same `version` through `publish-production-update.yml` (OTA, `production` channel). A new build is only needed for native changes: new native modules or plugins, `app.config.ts` native fields (entitlements, `infoPlist`, Firebase files), or an SDK / React Native upgrade. Navigation header options (`headerBackButtonDisplayMode`, `headerTransparent`) are JS props, so they ship OTA. An agent never runs `eas build`, `eas submit` or `eas workflow:run`; Arsalan triggers those.
 
-**Sentry env keys (mobile):** `EXPO_PUBLIC_SENTRY_DSN` (Plain, optional; set per EAS environment, see the variables table below and `.env.example`). `eas.json` `base` sets `SENTRY_DISABLE_AUTO_UPLOAD=true`, so builds do not upload source maps and need no `SENTRY_AUTH_TOKEN`. Events pass through `scrubSentryEvent` (no coordinates).
+**Observability env keys (mobile):** `EXPO_PUBLIC_SENTRY_DSN`, `EXPO_PUBLIC_POSTHOG_KEY`, and `EXPO_PUBLIC_POSTHOG_HOST` (defaults to `https://eu.i.posthog.com`) are **Plain** optional vars set per EAS environment (or in `apps/mobile/.env` locally — Expo does not read the repo-root `.env`). Because `EXPO_PUBLIC_*` vars are inlined at JS bundle time, adding or changing them in the EAS dashboard requires a new build or OTA update (`eas update` / workflow with that EAS environment) before installed devices pick them up. `eas.json` `base` sets `SENTRY_DISABLE_AUTO_UPLOAD=true`, so builds do not upload source maps (stacks appear minified in Sentry) and need no `SENTRY_AUTH_TOKEN`. Events and transactions pass through `scrubSentryEvent` / `createAnalytics` (no coordinates).
 
 **Native header conventions (iOS):** every pushed screen inherits `stackScreenOptions` (`headerBackButtonDisplayMode: 'minimal'`, `headerTransparent: false`) from the root `Stack`. On iOS 26 (Liquid Glass) the header is translucent unless `headerTransparent` is explicit, which puts scene content under the nav bar. Do not override these per screen; a test in `apps/mobile/__tests__/navigation-options.test.tsx` fails if a route does.
 

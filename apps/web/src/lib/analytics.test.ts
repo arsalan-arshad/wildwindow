@@ -1,4 +1,4 @@
-import { ANALYTICS_FORBIDDEN_KEYS } from '@wildwindow/shared/analytics';
+import { ANALYTICS_FORBIDDEN_KEYS, POSTHOG_EU_HOST } from '@wildwindow/shared/analytics';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const capture = vi.fn();
@@ -18,6 +18,26 @@ describe('web analytics (T9.1)', () => {
     init.mockClear();
     delete process.env['NEXT_PUBLIC_POSTHOG_KEY'];
     delete process.env['NEXT_PUBLIC_POSTHOG_HOST'];
+  });
+
+  it('inits PostHog with allowlist-safe privacy options and avoids duplicate init', async () => {
+    process.env['NEXT_PUBLIC_POSTHOG_KEY'] = 'phc_web';
+    const { initWebAnalytics, isWebAnalyticsEnabled } = await import('./analytics');
+
+    initWebAnalytics();
+    initWebAnalytics();
+
+    expect(isWebAnalyticsEnabled()).toBe(true);
+    expect(init).toHaveBeenCalledTimes(1);
+    expect(init).toHaveBeenCalledWith('phc_web', {
+      api_host: POSTHOG_EU_HOST,
+      person_profiles: 'identified_only',
+      autocapture: false,
+      capture_pageview: false,
+      capture_pageleave: false,
+      disable_session_recording: true,
+      persistence: 'memory',
+    });
   });
 
   it('drops geoprivacy forbidden keys before PostHog capture', async () => {

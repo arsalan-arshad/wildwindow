@@ -136,6 +136,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     firebaseConfig: process.env['EXPO_PUBLIC_FIREBASE_CONFIG'] ?? '',
     // Public Google OAuth *web* client ID (Firebase Console -> Auth -> Google). Required on Android.
     googleWebClientId: process.env['EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID'] ?? '',
+    // Optional public observability keys (T9.1 / WPO-129). Empty when unset.
+    sentryDsn: process.env['EXPO_PUBLIC_SENTRY_DSN'] ?? '',
+    posthogKey: process.env['EXPO_PUBLIC_POSTHOG_KEY'] ?? '',
+    posthogHost: process.env['EXPO_PUBLIC_POSTHOG_HOST'] ?? '',
     eas: {
       projectId: EAS_PROJECT_ID,
     },

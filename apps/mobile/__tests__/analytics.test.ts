@@ -1,9 +1,12 @@
 import { ANALYTICS_FORBIDDEN_KEYS } from '@wildwindow/shared/analytics';
+import Constants from 'expo-constants';
 
 import { initAnalytics, isAnalyticsEnabled, trackEvent } from '@/lib/analytics';
 
-describe('mobile analytics (T9.1)', () => {
+describe('mobile analytics (T9.1 / WPO-129)', () => {
   const originalKey = process.env['EXPO_PUBLIC_POSTHOG_KEY'];
+  const originalHost = process.env['EXPO_PUBLIC_POSTHOG_HOST'];
+  const originalExtra = Constants.expoConfig?.extra;
 
   afterEach(() => {
     if (originalKey === undefined) {
@@ -11,11 +14,22 @@ describe('mobile analytics (T9.1)', () => {
     } else {
       process.env['EXPO_PUBLIC_POSTHOG_KEY'] = originalKey;
     }
+    if (originalHost === undefined) {
+      delete process.env['EXPO_PUBLIC_POSTHOG_HOST'];
+    } else {
+      process.env['EXPO_PUBLIC_POSTHOG_HOST'] = originalHost;
+    }
+    if (Constants.expoConfig) {
+      Constants.expoConfig.extra = originalExtra;
+    }
     initAnalytics();
   });
 
   it('stays disabled without a PostHog key', () => {
     delete process.env['EXPO_PUBLIC_POSTHOG_KEY'];
+    if (Constants.expoConfig) {
+      Constants.expoConfig.extra = {};
+    }
     initAnalytics();
     expect(isAnalyticsEnabled()).toBe(false);
     // Still scrubbing locally so callers get a safe payload shape.
@@ -52,5 +66,17 @@ describe('mobile analytics (T9.1)', () => {
       properties: { taxonId: '2498260', tier: 'open', region: 'scotland' },
     });
     expect(trackEvent('not_allowlisted', { region: 'sindh' })).toBeNull();
+  });
+
+  it('falls back to Constants.expoConfig.extra.posthogKey when env is unset', () => {
+    delete process.env['EXPO_PUBLIC_POSTHOG_KEY'];
+    if (Constants.expoConfig) {
+      Constants.expoConfig.extra = {
+        posthogKey: 'phc_from_extra',
+        posthogHost: 'https://eu.i.posthog.com',
+      };
+    }
+    initAnalytics();
+    expect(isAnalyticsEnabled()).toBe(true);
   });
 });
