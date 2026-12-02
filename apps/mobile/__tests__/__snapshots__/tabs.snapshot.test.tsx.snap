@@ -479,6 +479,8 @@ exports[`tab screens (T6.1 snapshots) matches Explore snapshot 1`] = `
       getItem={[Function]}
       getItemCount={[Function]}
       keyExtractor={[Function]}
+      keyboardDismissMode="on-drag"
+      keyboardShouldPersistTaps="handled"
       onContentSizeChange={[Function]}
       onLayout={[Function]}
       onMomentumScrollBegin={[Function]}
@@ -490,6 +492,7 @@ exports[`tab screens (T6.1 snapshots) matches Explore snapshot 1`] = `
       renderItem={[Function]}
       scrollEventThrottle={0.0001}
       stickyHeaderIndices={[]}
+      testID="species-list"
       viewabilityConfigCallbackPairs={[]}
     >
       <View>

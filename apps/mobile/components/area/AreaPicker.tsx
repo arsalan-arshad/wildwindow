@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import * as Location from 'expo-location';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Keyboard,
   Pressable,
   StyleSheet,
   TextInput,
@@ -13,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import type { AreaResponse, PlaceSummary } from '@wildwindow/shared';
 
 import { CoarseCellMap } from '@/components/area/CoarseCellMap';
-import { KeyboardAvoidingContainer } from '@/components/KeyboardAvoiding';
+import { KeyboardAwareFlatList } from '@/components/KeyboardAvoiding';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Text, View, useThemeColor } from '@/components/Themed';
 import { saveSelectedCellR7 } from '@/lib/area-selection';
@@ -67,6 +68,7 @@ export function AreaPicker({
     'idle',
   );
   const [selecting, setSelecting] = useState(false);
+  const listRef = useRef<FlatList<PlaceSummary>>(null);
 
   useEffect(() => {
     const handle = setTimeout(() => {
@@ -135,7 +137,10 @@ export function AreaPicker({
       accessibilityRole="button"
       testID={`place-row-${item.id}`}
       onPress={() => {
-        void applyCell(item.cellR7);
+        Keyboard.dismiss();
+        void applyCell(item.cellR7).then(() => {
+          listRef.current?.scrollToEnd({ animated: true });
+        });
       }}
       style={({ pressed }) => [
         styles.row,
@@ -161,8 +166,10 @@ export function AreaPicker({
     covered &&
     selectedArea !== null;
 
-  return (
-    <KeyboardAvoidingContainer style={[styles.root, { direction }]} testID="area-picker">
+  const showResults = debouncedQuery.length > 0 && placesQuery.isSuccess;
+
+  const header = (
+    <View>
       <Text style={styles.heading}>{t('area.picker.title')}</Text>
       <Text style={[styles.subheading, { color: muted }]}>{t('area.picker.subtitle')}</Text>
 
@@ -209,6 +216,22 @@ export function AreaPicker({
         </Text>
       ) : null}
 
+      {debouncedQuery.length > 0 && placesQuery.isLoading ? (
+        <View style={styles.centered} testID="area-places-loading">
+          <ActivityIndicator color={tint} />
+        </View>
+      ) : null}
+
+      {debouncedQuery.length > 0 && placesQuery.isError ? (
+        <Text style={[styles.status, { color: muted }]} testID="area-places-error">
+          {t('area.picker.searchError')}
+        </Text>
+      ) : null}
+    </View>
+  );
+
+  const footer = (
+    <View style={styles.footer}>
       <CoarseCellMap cellR7={selectedCellR7} />
 
       {selecting ? (
@@ -254,45 +277,40 @@ export function AreaPicker({
           style={styles.continueButton}
         />
       ) : null}
+    </View>
+  );
 
-      {debouncedQuery.length > 0 ? (
-        placesQuery.isLoading ? (
-          <View style={styles.centered} testID="area-places-loading">
-            <ActivityIndicator color={tint} />
-          </View>
-        ) : null
-      ) : null}
-
-      {debouncedQuery.length > 0 && placesQuery.isError ? (
-        <Text style={[styles.status, { color: muted }]} testID="area-places-error">
-          {t('area.picker.searchError')}
-        </Text>
-      ) : null}
-
-      {debouncedQuery.length > 0 && placesQuery.isSuccess ? (
-        <FlatList
-          data={placesQuery.data}
-          keyExtractor={(item) => item.id}
-          renderItem={renderPlace}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.list}
-          ListEmptyComponent={
-            <Text style={[styles.empty, { color: muted }]} testID="area-places-empty">
-              {t('area.picker.searchEmpty')}
-            </Text>
-          }
-          style={styles.listFlex}
-        />
-      ) : null}
-    </KeyboardAvoidingContainer>
+  return (
+    <View style={[styles.root, { direction }]} testID="area-picker">
+      <KeyboardAwareFlatList
+        listRef={listRef}
+        testID="area-list"
+        data={showResults ? placesQuery.data : []}
+        keyExtractor={(item) => item.id}
+        renderItem={renderPlace}
+        contentContainerStyle={styles.list}
+        ListHeaderComponent={header}
+        ListFooterComponent={footer}
+        {...(showResults
+          ? {
+              ListEmptyComponent: (
+                <Text style={[styles.empty, { color: muted }]} testID="area-places-empty">
+                  {t('area.picker.searchEmpty')}
+                </Text>
+              ),
+            }
+          : {})}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 12,
+  },
+  footer: {
+    marginTop: 4,
   },
   heading: {
     fontSize: 24,
@@ -345,14 +363,11 @@ const styles = StyleSheet.create({
   continueButton: {
     marginTop: 12,
   },
-  listFlex: {
-    flexGrow: 0,
-    marginTop: 12,
-    maxHeight: 220,
-  },
   list: {
     gap: 8,
-    paddingBottom: 16,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 24,
   },
   row: {
     borderWidth: 1,

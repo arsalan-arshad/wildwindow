@@ -189,9 +189,12 @@ export function SpeciesBrowse({ onSelectSpecies }: SpeciesBrowseProps) {
 
       {speciesQuery.isSuccess ? (
         <FlatList
+          testID="species-list"
           data={speciesQuery.data}
           keyExtractor={(item) => item.taxonId}
           renderItem={renderItem}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           contentContainerStyle={styles.list}
           ListEmptyComponent={
             <Text style={[styles.empty, { color: muted }]} testID="species-browse-empty">
