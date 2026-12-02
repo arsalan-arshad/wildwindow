@@ -57,8 +57,11 @@ export function IngestRunsTable({ apiClient: injected }: IngestRunsTableProps = 
   }, [load]);
 
   return (
-    <section className="space-y-4" aria-labelledby="ingest-runs-heading">
-      <h2 id="ingest-runs-heading" className="font-display text-2xl text-ink">
+    <section
+      className="space-y-4 border-t border-forest-800/10 pt-8"
+      aria-labelledby="ingest-runs-heading"
+    >
+      <h2 id="ingest-runs-heading" className="ui-section-title">
         Ingestion runs
       </h2>
       <p className="text-sm text-ink-muted">
@@ -72,40 +75,40 @@ export function IngestRunsTable({ apiClient: injected }: IngestRunsTableProps = 
         onClick={() => {
           void load();
         }}
-        className="rounded border border-forest-800/30 px-3 py-1 text-sm text-forest-800 disabled:opacity-60"
+        className="btn btn-secondary btn-sm"
       >
         {loading ? 'Loading…' : 'Refresh'}
       </button>
 
       {error !== null ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="ui-alert ui-alert-error">
           {error}
         </p>
       ) : null}
       {message !== null ? (
-        <p role="status" className="text-sm text-forest-600">
+        <p role="status" className="ui-alert ui-alert-success">
           {message}
         </p>
       ) : null}
 
-      <div className="overflow-x-auto rounded-lg border border-forest-800/15">
+      <div className="overflow-x-auto rounded-[var(--radius-panel)] border border-[var(--color-border)] bg-surface shadow-[var(--shadow-panel)]">
         <table className="min-w-full text-left text-sm" data-testid="ingest-runs-table">
-          <thead className="bg-mist/60 text-ink-muted">
+          <thead className="bg-mist text-ink-muted">
             <tr>
-              <th className="px-3 py-2 font-medium">ID</th>
-              <th className="px-3 py-2 font-medium">Source</th>
-              <th className="px-3 py-2 font-medium">Region</th>
-              <th className="px-3 py-2 font-medium">Kind</th>
-              <th className="px-3 py-2 font-medium">Status</th>
-              <th className="px-3 py-2 font-medium">Total</th>
-              <th className="px-3 py-2 font-medium">Loaded</th>
-              <th className="px-3 py-2 font-medium">Rej. licence</th>
-              <th className="px-3 py-2 font-medium">Rej. coords</th>
-              <th className="px-3 py-2 font-medium">Rej. other</th>
-              <th className="px-3 py-2 font-medium">GBIF key</th>
-              <th className="px-3 py-2 font-medium">DOI</th>
-              <th className="px-3 py-2 font-medium">Started</th>
-              <th className="px-3 py-2 font-medium">Finished</th>
+              <th className="px-3 py-2.5 font-medium">ID</th>
+              <th className="px-3 py-2.5 font-medium">Source</th>
+              <th className="px-3 py-2.5 font-medium">Region</th>
+              <th className="px-3 py-2.5 font-medium">Kind</th>
+              <th className="px-3 py-2.5 font-medium">Status</th>
+              <th className="px-3 py-2.5 font-medium">Total</th>
+              <th className="px-3 py-2.5 font-medium">Loaded</th>
+              <th className="px-3 py-2.5 font-medium">Rej. licence</th>
+              <th className="px-3 py-2.5 font-medium">Rej. coords</th>
+              <th className="px-3 py-2.5 font-medium">Rej. other</th>
+              <th className="px-3 py-2.5 font-medium">GBIF key</th>
+              <th className="px-3 py-2.5 font-medium">DOI</th>
+              <th className="px-3 py-2.5 font-medium">Started</th>
+              <th className="px-3 py-2.5 font-medium">Finished</th>
             </tr>
           </thead>
           <tbody>
@@ -113,7 +116,7 @@ export function IngestRunsTable({ apiClient: injected }: IngestRunsTableProps = 
               <tr>
                 <td
                   colSpan={14}
-                  className="px-3 py-4 text-ink-muted"
+                  className="px-3 py-6 text-center text-ink-muted"
                   data-testid="ingest-runs-empty"
                 >
                   No runs to show.
@@ -126,24 +129,24 @@ export function IngestRunsTable({ apiClient: injected }: IngestRunsTableProps = 
                 className="border-t border-forest-800/10"
                 data-testid={`ingest-run-${run.id}`}
               >
-                <td className="px-3 py-2 text-ink">{run.id}</td>
-                <td className="px-3 py-2">{run.source}</td>
-                <td className="px-3 py-2">{run.regionSlug}</td>
-                <td className="px-3 py-2">{run.kind}</td>
-                <td className="px-3 py-2">
-                  <span className="uppercase tracking-wide">{run.status}</span>
+                <td className="px-3 py-2.5 text-ink">{run.id}</td>
+                <td className="px-3 py-2.5">{run.source}</td>
+                <td className="px-3 py-2.5">{run.regionSlug}</td>
+                <td className="px-3 py-2.5">{run.kind}</td>
+                <td className="px-3 py-2.5">
+                  <span className="ui-chip">{run.status}</span>
                 </td>
-                <td className="px-3 py-2 tabular-nums">{cell(run.total)}</td>
-                <td className="px-3 py-2 tabular-nums">{cell(run.loaded)}</td>
-                <td className="px-3 py-2 tabular-nums">{cell(run.rejectedLicence)}</td>
-                <td className="px-3 py-2 tabular-nums">{cell(run.rejectedCoords)}</td>
-                <td className="px-3 py-2 tabular-nums">{cell(run.rejectedOther)}</td>
-                <td className="px-3 py-2 break-all">{cell(run.gbifDownloadKey)}</td>
-                <td className="px-3 py-2 break-all">{cell(run.doi)}</td>
-                <td className="px-3 py-2 whitespace-nowrap">
+                <td className="px-3 py-2.5 tabular-nums">{cell(run.total)}</td>
+                <td className="px-3 py-2.5 tabular-nums">{cell(run.loaded)}</td>
+                <td className="px-3 py-2.5 tabular-nums">{cell(run.rejectedLicence)}</td>
+                <td className="px-3 py-2.5 tabular-nums">{cell(run.rejectedCoords)}</td>
+                <td className="px-3 py-2.5 tabular-nums">{cell(run.rejectedOther)}</td>
+                <td className="px-3 py-2.5 break-all">{cell(run.gbifDownloadKey)}</td>
+                <td className="px-3 py-2.5 break-all">{cell(run.doi)}</td>
+                <td className="whitespace-nowrap px-3 py-2.5">
                   {formatAdminTime(run.startedAt)} UTC
                 </td>
-                <td className="px-3 py-2 whitespace-nowrap">
+                <td className="whitespace-nowrap px-3 py-2.5">
                   {formatAdminTime(run.finishedAt)} UTC
                 </td>
               </tr>

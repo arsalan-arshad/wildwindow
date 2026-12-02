@@ -110,8 +110,11 @@ export function SensitivityReviewPanel({
   }
 
   return (
-    <section className="space-y-4" aria-labelledby="sensitivity-review-heading">
-      <h2 id="sensitivity-review-heading" className="font-display text-2xl text-ink">
+    <section
+      className="space-y-4 border-t border-forest-800/10 pt-8"
+      aria-labelledby="sensitivity-review-heading"
+    >
+      <h2 id="sensitivity-review-heading" className="ui-section-title">
         {mode === 'reviewer' ? 'Tiers and lockouts' : 'Review flags'}
       </h2>
       <p className="text-sm text-ink-muted">
@@ -120,10 +123,10 @@ export function SensitivityReviewPanel({
           : 'Conservation reviewer flags and comments. Change tiers in the editor above when you decide.'}
       </p>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap items-end gap-3">
         {lockedRegion === undefined ? (
           <label className="text-sm">
-            <span className="text-ink-muted">Region</span>
+            <span className="font-medium text-ink-muted">Region</span>
             <select
               value={region}
               onChange={(e) => {
@@ -132,7 +135,7 @@ export function SensitivityReviewPanel({
                   setRegion(parsed.data);
                 }
               }}
-              className="ml-2 rounded border border-forest-800/20 bg-paper px-2 py-1"
+              className="ui-input ui-input-sm ml-2"
             >
               {REGIONS.map((r) => (
                 <option key={r.value} value={r.value}>
@@ -143,11 +146,11 @@ export function SensitivityReviewPanel({
           </label>
         ) : (
           <p className="text-sm text-ink-muted">
-            Region: <span className="text-ink">{region}</span>
+            Region: <span className="font-medium text-ink">{region}</span>
           </p>
         )}
         <label className="text-sm">
-          <span className="text-ink-muted">Filter</span>
+          <span className="font-medium text-ink-muted">Filter</span>
           <select
             value={filter}
             onChange={(e) => {
@@ -156,7 +159,7 @@ export function SensitivityReviewPanel({
                 setFilter(value);
               }
             }}
-            className="ml-2 rounded border border-forest-800/20 bg-paper px-2 py-1"
+            className="ui-input ui-input-sm ml-2"
           >
             <option value="all">All</option>
             <option value="approved">Approved</option>
@@ -169,56 +172,65 @@ export function SensitivityReviewPanel({
           onClick={() => {
             void load();
           }}
-          className="rounded border border-forest-800/30 px-3 py-1 text-sm text-forest-800 disabled:opacity-60"
+          className="btn btn-secondary btn-sm"
         >
-          Refresh
+          {busy ? 'Loading…' : 'Refresh'}
         </button>
       </div>
 
       {error !== null ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="ui-alert ui-alert-error">
           {error}
         </p>
       ) : null}
       {message !== null ? (
-        <p role="status" className="text-sm text-forest-600">
+        <p role="status" className="ui-alert ui-alert-success">
           {message}
         </p>
       ) : null}
 
       {rows.length === 0 ? (
-        <p className="text-sm text-ink-muted">No rows for this filter.</p>
+        <p className="ui-empty">
+          {busy ? (
+            <span className="ui-loading">
+              <span className="ui-loading-dot" aria-hidden />
+              Loading rows…
+            </span>
+          ) : (
+            'No rows for this filter.'
+          )}
+        </p>
       ) : (
         <ul className="space-y-4">
           {rows.map((row) => (
-            <li
-              key={row.taxonId}
-              className="rounded-lg border border-forest-800/15 bg-mist/30 p-4 text-sm"
-            >
+            <li key={row.taxonId} className="ui-panel text-sm">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="font-display text-lg text-ink">
                   {row.scientificName ?? `Taxon ${row.taxonId}`}
                 </h3>
                 <p className="text-ink-muted">
-                  tier <span className="text-ink">{row.tier}</span>
+                  tier <span className="font-medium text-ink">{row.tier}</span>
                   {row.lockoutMonths.length > 0
                     ? ` · lockout [${row.lockoutMonths.join(', ')}]`
                     : ''}
                 </p>
               </div>
-              <p className="mt-1 text-ink-muted">
-                Status: <span className="text-ink">{row.reviewStatus ?? 'pending'}</span>
+              <p className="mt-2 text-ink-muted">
+                Status:{' '}
+                <span className="ui-chip align-middle">{row.reviewStatus ?? 'pending'}</span>
                 {row.reviewer !== null ? ` · signed by ${row.reviewer}` : ''}
                 {row.reviewedAt !== null ? ` · ${row.reviewedAt}` : ''}
               </p>
               {row.reviewComment !== null && row.reviewComment.length > 0 ? (
-                <p className="mt-1 text-ink">Comment: {row.reviewComment}</p>
+                <p className="mt-2 rounded-md bg-mist px-3 py-2 text-ink">
+                  Comment: {row.reviewComment}
+                </p>
               ) : null}
 
               {mode === 'reviewer' ? (
-                <div className="mt-3 space-y-2">
+                <div className="mt-4 space-y-3 border-t border-forest-800/10 pt-4">
                   <label className="block text-sm">
-                    <span className="text-ink-muted">Comment</span>
+                    <span className="font-medium text-ink-muted">Comment</span>
                     <textarea
                       value={comments[row.taxonId] ?? ''}
                       onChange={(e) => {
@@ -226,7 +238,7 @@ export function SensitivityReviewPanel({
                         setComments((prev) => ({ ...prev, [row.taxonId]: value }));
                       }}
                       rows={2}
-                      className="mt-1 w-full rounded border border-forest-800/20 bg-paper px-3 py-2"
+                      className="ui-textarea mt-1.5"
                       placeholder="Required when flagging"
                     />
                   </label>
@@ -237,7 +249,7 @@ export function SensitivityReviewPanel({
                       onClick={() => {
                         void submitReview(row, 'approved');
                       }}
-                      className="rounded bg-forest-800 px-3 py-1.5 text-sm font-medium text-mist disabled:opacity-60"
+                      className="btn btn-primary btn-sm"
                     >
                       Approve
                     </button>
@@ -247,7 +259,7 @@ export function SensitivityReviewPanel({
                       onClick={() => {
                         void submitReview(row, 'flagged');
                       }}
-                      className="rounded border border-danger/40 px-3 py-1.5 text-sm text-danger disabled:opacity-60"
+                      className="btn btn-danger btn-sm"
                     >
                       Flag
                     </button>

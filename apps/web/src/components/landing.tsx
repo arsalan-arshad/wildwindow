@@ -44,15 +44,12 @@ export function Landing() {
               field card. Beta: Scotland and Sindh.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link
-                href="/waitlist"
-                className="rounded-md bg-gold px-5 py-3 text-base font-semibold text-forest-950 transition hover:brightness-105"
-              >
+              <Link href="/waitlist" className="btn btn-accent">
                 Join the waitlist
               </Link>
               <Link
                 href="/no-pin"
-                className="text-sm font-medium text-paper/90 underline-offset-4 hover:underline"
+                className="text-sm font-medium text-paper/90 underline-offset-4 transition hover:underline"
               >
                 Read the No-Pin Promise
               </Link>
@@ -162,8 +159,12 @@ export function Landing() {
         </div>
       </section>
 
-      <section className="bg-forest-800 px-5 py-20 text-paper sm:px-8">
-        <div className="mx-auto max-w-3xl">
+      <section className="relative isolate overflow-hidden bg-forest-800 px-5 py-20 text-paper sm:px-8">
+        <div
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_20%,rgb(196_137_42/0.2),transparent_45%)]"
+          aria-hidden
+        />
+        <div className="relative mx-auto max-w-3xl">
           <h2 className="font-[family-name:var(--font-fraunces)] text-3xl sm:text-4xl">
             Same species. Different countries.
           </h2>
@@ -171,10 +172,7 @@ export function Landing() {
             A monthly challenge — for example Kingfisher Month across Scotland and Sindh — with
             shareable cards. Entries show country and region only, never coordinates.
           </p>
-          <Link
-            href="/waitlist"
-            className="mt-8 inline-flex rounded-md bg-gold px-5 py-3 font-semibold text-forest-950 transition hover:brightness-105"
-          >
+          <Link href="/waitlist" className="btn btn-accent mt-8">
             Join the waitlist to hear when the first challenge opens
           </Link>
         </div>

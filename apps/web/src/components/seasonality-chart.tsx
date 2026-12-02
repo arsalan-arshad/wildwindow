@@ -69,7 +69,7 @@ export function SeasonalityChart({ weeks }: SeasonalityChartProps) {
           Relative reporting rate (effort-normalised) · region level
         </p>
       </div>
-      <div className="overflow-hidden rounded-lg border border-forest-800/10 bg-mist/60 p-3 sm:p-4">
+      <div className="overflow-hidden rounded-[var(--radius-panel)] border border-[var(--color-border)] bg-surface p-3 shadow-[var(--shadow-panel)] sm:p-4">
         <svg
           viewBox={`0 0 ${String(CHART_WIDTH)} ${String(CHART_HEIGHT)}`}
           className="h-auto w-full"

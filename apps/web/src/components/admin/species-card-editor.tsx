@@ -151,18 +151,24 @@ export function SpeciesCardEditor({ apiClient: injected }: SpeciesCardEditorProp
   }
 
   return (
-    <section className="space-y-4" aria-labelledby="card-editor-heading">
-      <h2 id="card-editor-heading" className="font-display text-2xl text-ink">
+    <section
+      className="space-y-4 border-t border-forest-800/10 pt-8"
+      aria-labelledby="card-editor-heading"
+    >
+      <h2 id="card-editor-heading" className="ui-section-title">
         Species card editor
       </h2>
       <p className="text-sm text-ink-muted">
         Edit Markdown field cards. Changes are audit-logged via{' '}
-        <code className="text-xs">PATCH /v1/admin/species/:taxonId</code>.
+        <code className="rounded bg-mist px-1.5 py-0.5 text-xs">
+          PATCH /v1/admin/species/:taxonId
+        </code>
+        .
       </p>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap items-end gap-3">
         <label className="text-sm">
-          <span className="text-ink-muted">Region</span>
+          <span className="font-medium text-ink-muted">Region</span>
           <select
             value={region}
             onChange={(e) => {
@@ -171,7 +177,7 @@ export function SpeciesCardEditor({ apiClient: injected }: SpeciesCardEditorProp
                 setRegion(parsed.data);
               }
             }}
-            className="ml-2 rounded border border-forest-800/20 bg-paper px-2 py-1"
+            className="ui-input ui-input-sm ml-2"
           >
             {REGIONS.map((r) => (
               <option key={r.value} value={r.value}>
@@ -181,7 +187,7 @@ export function SpeciesCardEditor({ apiClient: injected }: SpeciesCardEditorProp
           </select>
         </label>
         <label className="text-sm">
-          <span className="text-ink-muted">Taxon id</span>
+          <span className="font-medium text-ink-muted">Taxon id</span>
           <input
             value={taxonId}
             onChange={(e) => {
@@ -189,7 +195,7 @@ export function SpeciesCardEditor({ apiClient: injected }: SpeciesCardEditorProp
             }}
             inputMode="numeric"
             placeholder="e.g. 5229243"
-            className="ml-2 w-36 rounded border border-forest-800/20 bg-paper px-2 py-1"
+            className="ui-input ui-input-sm ml-2 w-36"
           />
         </label>
         <button
@@ -198,19 +204,19 @@ export function SpeciesCardEditor({ apiClient: injected }: SpeciesCardEditorProp
           onClick={() => {
             void load();
           }}
-          className="rounded border border-forest-800/30 px-3 py-1 text-sm text-forest-800 disabled:opacity-60"
+          className="btn btn-secondary btn-sm"
         >
           Load
         </button>
       </div>
 
       {error !== null ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="ui-alert ui-alert-error">
           {error}
         </p>
       ) : null}
       {message !== null ? (
-        <p role="status" className="text-sm text-forest-600">
+        <p role="status" className="ui-alert ui-alert-success">
           {message}
         </p>
       ) : null}
@@ -219,62 +225,62 @@ export function SpeciesCardEditor({ apiClient: injected }: SpeciesCardEditorProp
         onSubmit={(e) => {
           void onSave(e);
         }}
-        className="space-y-4"
+        className="ui-panel-muted space-y-4"
       >
         <label className="block text-sm">
-          <span className="text-ink-muted">Body (Markdown)</span>
+          <span className="font-medium text-ink-muted">Body (Markdown)</span>
           <textarea
             value={state.bodyMd}
             onChange={(e) => {
               setState((s) => ({ ...s, bodyMd: e.target.value }));
             }}
             rows={12}
-            className="mt-1 w-full rounded border border-forest-800/20 bg-paper px-3 py-2 font-mono text-sm"
+            className="ui-textarea mt-1.5 font-mono text-sm"
             spellCheck
           />
         </label>
         <label className="block text-sm">
-          <span className="text-ink-muted">Ethics (Markdown, optional)</span>
+          <span className="font-medium text-ink-muted">Ethics (Markdown, optional)</span>
           <textarea
             value={state.ethicsMd}
             onChange={(e) => {
               setState((s) => ({ ...s, ethicsMd: e.target.value }));
             }}
             rows={4}
-            className="mt-1 w-full rounded border border-forest-800/20 bg-paper px-3 py-2 font-mono text-sm"
+            className="ui-textarea mt-1.5 font-mono text-sm"
           />
         </label>
         <label className="block text-sm">
-          <span className="text-ink-muted">Legal notes (Markdown, optional)</span>
+          <span className="font-medium text-ink-muted">Legal notes (Markdown, optional)</span>
           <textarea
             value={state.legalMd}
             onChange={(e) => {
               setState((s) => ({ ...s, legalMd: e.target.value }));
             }}
             rows={3}
-            className="mt-1 w-full rounded border border-forest-800/20 bg-paper px-3 py-2 font-mono text-sm"
+            className="ui-textarea mt-1.5 font-mono text-sm"
           />
         </label>
         <label className="block text-sm">
-          <span className="text-ink-muted">Settings (JSON)</span>
+          <span className="font-medium text-ink-muted">Settings (JSON)</span>
           <textarea
             value={state.settingsJson}
             onChange={(e) => {
               setState((s) => ({ ...s, settingsJson: e.target.value }));
             }}
             rows={6}
-            className="mt-1 w-full rounded border border-forest-800/20 bg-paper px-3 py-2 font-mono text-sm"
+            className="ui-textarea mt-1.5 font-mono text-sm"
           />
         </label>
-        <label className="block text-sm">
-          <span className="text-ink-muted">Status</span>
+        <label className="text-sm">
+          <span className="font-medium text-ink-muted">Status</span>
           <select
             value={state.status}
             onChange={(e) => {
               const next = e.target.value === 'reviewed' ? 'reviewed' : 'draft';
               setState((s) => ({ ...s, status: next }));
             }}
-            className="ml-2 rounded border border-forest-800/20 bg-paper px-2 py-1"
+            className="ui-input ui-input-sm ml-2"
           >
             <option value="draft">draft</option>
             <option value="reviewed">reviewed</option>
@@ -286,11 +292,7 @@ export function SpeciesCardEditor({ apiClient: injected }: SpeciesCardEditorProp
             {loaded.card.reviewedAt !== null ? ` · ${loaded.card.reviewedAt}` : ''}
           </p>
         ) : null}
-        <button
-          type="submit"
-          disabled={busy}
-          className="rounded bg-forest-800 px-4 py-2 text-sm font-medium text-mist disabled:opacity-60"
-        >
+        <button type="submit" disabled={busy} className="btn btn-primary btn-sm">
           {busy ? 'Saving…' : 'Save card'}
         </button>
       </form>

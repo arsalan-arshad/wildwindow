@@ -20,7 +20,7 @@ export function NoPinPromise() {
 
       <blockquote
         data-testid="no-pin-pledge"
-        className="mt-8 border-l-2 border-forest-600 bg-mist/60 py-5 pl-5 pr-4"
+        className="mt-8 rounded-r-[var(--radius-panel)] border-l-4 border-forest-600 bg-mist/80 py-5 pl-5 pr-4 shadow-[var(--shadow-panel)]"
       >
         <p className="font-[family-name:var(--font-fraunces)] text-xl font-semibold leading-snug text-ink sm:text-2xl">
           {NO_PIN_PLEDGE_LEAD}
@@ -47,7 +47,7 @@ export function NoPinPromise() {
             <li
               key={tier.id}
               data-testid={`tier-row-${tier.id}`}
-              className="border border-forest-800/15 bg-paper px-4 py-4 sm:px-5"
+              className="ui-panel px-4 py-4 sm:px-5"
             >
               <h3 className="font-[family-name:var(--font-fraunces)] text-xl text-forest-800">
                 {tier.name}
