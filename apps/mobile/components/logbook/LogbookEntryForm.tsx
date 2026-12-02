@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { KeyboardAwareScrollView } from '@/components/KeyboardAvoiding';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Text, View, useThemeColor } from '@/components/Themed';
 import { useColorScheme } from '@/components/useColorScheme';
@@ -148,10 +149,9 @@ export function LogbookEntryForm({
   const species = speciesQuery.data ?? [];
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
       style={{ direction }}
       contentContainerStyle={styles.scroll}
-      keyboardShouldPersistTaps="handled"
       testID="logbook-form"
     >
       <Text style={styles.title}>{t('logbook.form.title')}</Text>
@@ -307,7 +307,7 @@ export function LogbookEntryForm({
           <ActivityIndicator color={tint} />
         </View>
       ) : null}
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 

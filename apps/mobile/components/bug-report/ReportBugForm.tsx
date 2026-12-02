@@ -2,13 +2,13 @@ import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Linking,
-  ScrollView,
   StyleSheet,
   TextInput,
   type TextInputProps,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { KeyboardAwareScrollView } from '@/components/KeyboardAvoiding';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Text, View, useThemeColor } from '@/components/Themed';
 import { useColorScheme } from '@/components/useColorScheme';
@@ -123,11 +123,10 @@ export function ReportBugForm({
   }, [actual, api, device, expected, openURL, platform, steps, t, version]);
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
       testID={testID}
       style={{ direction }}
       contentContainerStyle={styles.scroll}
-      keyboardShouldPersistTaps="handled"
     >
       <Text style={styles.title}>{t('bugReport.title')}</Text>
       <Text style={[styles.body, { color: muted }]}>{t('bugReport.subtitle')}</Text>
@@ -185,7 +184,7 @@ export function ReportBugForm({
         style={styles.submit}
       />
       {busy ? <ActivityIndicator color={tint} style={styles.spinner} /> : null}
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 

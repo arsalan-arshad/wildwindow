@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, TextInput } from 'react-native';
+import { ActivityIndicator, StyleSheet, TextInput } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { KeyboardAwareScrollView } from '@/components/KeyboardAvoiding';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Text, View, useThemeColor } from '@/components/Themed';
 import { useApiClient } from '@/lib/api-context';
@@ -86,7 +87,11 @@ export function LogbookEntryDetail({ entryId, onDeleted, onUpdated }: LogbookEnt
       : t('logbook.list.noSpecies');
 
   return (
-    <ScrollView style={{ direction }} contentContainerStyle={styles.scroll} testID="logbook-detail">
+    <KeyboardAwareScrollView
+      style={{ direction }}
+      contentContainerStyle={styles.scroll}
+      testID="logbook-detail"
+    >
       <Text style={styles.title}>{t('logbook.detail.title')}</Text>
       <Text style={styles.species}>{speciesLabel}</Text>
       <Text style={[styles.body, { color: muted }]}>{when}</Text>
@@ -196,7 +201,7 @@ export function LogbookEntryDetail({ entryId, onDeleted, onUpdated }: LogbookEnt
         style={styles.cta}
       />
       <Text style={[styles.privacy, { color: muted }]}>{t('logbook.detail.privacyNote')}</Text>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 

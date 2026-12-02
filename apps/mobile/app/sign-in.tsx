@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
-import { ScrollView, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { KeyboardAwareScrollView } from '@/components/KeyboardAvoiding';
 import { SignInForm } from '@/components/auth/SignInForm';
 import { View } from '@/components/Themed';
 import { getLayoutDirection } from '@/lib/i18n';
@@ -13,9 +14,9 @@ export default function SignInScreen() {
 
   return (
     <View style={[styles.root, { direction }]} testID="sign-in-screen">
-      <ScrollView
+      <KeyboardAwareScrollView
+        testID="sign-in-scroll"
         contentContainerStyle={styles.scroll}
-        keyboardShouldPersistTaps="handled"
         accessibilityLabel={t('auth.title')}
       >
         <SignInForm
@@ -27,7 +28,7 @@ export default function SignInScreen() {
             }
           }}
         />
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </View>
   );
 }

@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import type { AreaResponse, PlaceSummary } from '@wildwindow/shared';
 
 import { CoarseCellMap } from '@/components/area/CoarseCellMap';
+import { KeyboardAvoidingContainer } from '@/components/KeyboardAvoiding';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Text, View, useThemeColor } from '@/components/Themed';
 import { saveSelectedCellR7 } from '@/lib/area-selection';
@@ -161,7 +162,7 @@ export function AreaPicker({
     selectedArea !== null;
 
   return (
-    <View style={[styles.root, { direction }]} testID="area-picker">
+    <KeyboardAvoidingContainer style={[styles.root, { direction }]} testID="area-picker">
       <Text style={styles.heading}>{t('area.picker.title')}</Text>
       <Text style={[styles.subheading, { color: muted }]}>{t('area.picker.subtitle')}</Text>
 
@@ -283,7 +284,7 @@ export function AreaPicker({
           style={styles.listFlex}
         />
       ) : null}
-    </View>
+    </KeyboardAvoidingContainer>
   );
 }
 
