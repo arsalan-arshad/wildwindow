@@ -1,10 +1,18 @@
-import { AuthClientError, type AuthClient, type AuthUser } from '@/lib/auth/types';
+import {
+  AuthClientError,
+  type AuthClient,
+  type AuthUser,
+  type SocialProvider,
+} from '@/lib/auth/types';
 
 export type MockAuthClientOptions = {
   readonly initialUser?: AuthUser | null;
   readonly configured?: boolean;
   /** Fixed id token returned by getIdToken when signed in. */
   readonly idToken?: string;
+  readonly socialProviders?: readonly SocialProvider[];
+  /** Per-provider failure to simulate (default: success). */
+  readonly socialErrors?: Partial<Record<SocialProvider, AuthClientError>>;
 };
 
 /**
@@ -75,6 +83,23 @@ export function createMockAuthClient(options: MockAuthClientOptions = {}): AuthC
         throw new AuthClientError('email_in_use');
       }
       current = { uid: 'mock-uid-new', email: email.trim(), displayName: null };
+      emit();
+      return current;
+    },
+    socialProviders: options.socialProviders ?? ['apple', 'google'],
+    async signInWithProvider(provider) {
+      if (!configured) {
+        throw new AuthClientError('not_configured');
+      }
+      const failure = options.socialErrors?.[provider];
+      if (failure !== undefined) {
+        throw failure;
+      }
+      current = {
+        uid: `mock-${provider}-uid`,
+        email: `${provider}@example.com`,
+        displayName: null,
+      };
       emit();
       return current;
     },

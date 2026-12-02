@@ -9,9 +9,7 @@ export default function AttributionsScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Stack.Screen
-        options={{ title: t('attributions.title'), headerBackTitle: t('onboarding.back') }}
-      />
+      <Stack.Screen options={{ title: t('attributions.title') }} />
       <AttributionsView />
     </View>
   );

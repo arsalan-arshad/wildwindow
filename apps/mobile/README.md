@@ -31,6 +31,10 @@ EXPO_PUBLIC_FIREBASE_CONFIG='{"apiKey":"...","authDomain":"...","projectId":"...
 
 Put it in the repo-root `.env` (gitignored) for local `expo start`, or in EAS env for builds. Not a service-account secret — still never commit a filled `.env`.
 
+## Apple and Google sign-in
+
+Native flows (`expo-apple-authentication`, `@react-native-google-signin/google-signin`) work in EAS builds, not Expo Go. Android also needs `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (public Google OAuth web client ID). Console checklist: [docs/EAS.md](../../docs/EAS.md#apple-and-google-sign-in-t67).
+
 ## Commands
 
 **Default local path is Expo Go** (no custom `studio.arsalandev.wildwindow` install required):

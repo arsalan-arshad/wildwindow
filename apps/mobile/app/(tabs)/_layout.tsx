@@ -1,11 +1,13 @@
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { Tabs } from 'expo-router';
 import React from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { useClientOnlyValue } from '@/components/useClientOnlyValue';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
+import { sceneTopInset } from '@/lib/safe-area';
 
 function TabBarIcon(props: {
   name: React.ComponentProps<typeof FontAwesome>['name'];
@@ -18,6 +20,8 @@ export default function TabLayout() {
   const colorScheme = useColorScheme();
   const { t } = useTranslation();
   const colors = Colors[colorScheme];
+  const insets = useSafeAreaInsets();
+  const headerShown = useClientOnlyValue(false, true);
 
   return (
     <Tabs
@@ -30,7 +34,11 @@ export default function TabLayout() {
         },
         headerStyle: { backgroundColor: colors.surface },
         headerTintColor: colors.text,
-        headerShown: useClientOnlyValue(false, true),
+        headerShown,
+        sceneStyle: {
+          backgroundColor: colors.background,
+          paddingTop: sceneTopInset(headerShown, insets.top),
+        },
       }}
     >
       <Tabs.Screen

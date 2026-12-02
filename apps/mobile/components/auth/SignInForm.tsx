@@ -14,7 +14,7 @@ import { Text, View, useThemeColor } from '@/components/Themed';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { authErrorCode, useAuth } from '@/lib/auth/auth-context';
-import type { AuthErrorCode } from '@/lib/auth/types';
+import type { AuthErrorCode, SocialProvider } from '@/lib/auth/types';
 import { getLayoutDirection } from '@/lib/i18n';
 
 export type SignInFormProps = {
@@ -72,7 +72,8 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
     status,
     signInWithEmailPassword,
     createAccountWithEmailPassword,
-    socialProvidersAvailable,
+    signInWithProvider,
+    socialProviders,
   } = useAuth();
 
   const [mode, setMode] = useState<Mode>('sign_in');
@@ -95,6 +96,22 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
       onSignedIn?.();
     } catch (error: unknown) {
       setErrorCode(authErrorCode(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitSocial(provider: SocialProvider) {
+    setErrorCode(null);
+    setBusy(true);
+    try {
+      await signInWithProvider(provider);
+      onSignedIn?.();
+    } catch (error: unknown) {
+      const code = authErrorCode(error);
+      if (code !== 'cancelled') {
+        setErrorCode(code);
+      }
     } finally {
       setBusy(false);
     }
@@ -177,35 +194,38 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
         </Text>
       </Pressable>
 
-      <View style={styles.dividerRow}>
-        <View style={[styles.dividerLine, { backgroundColor: Colors[scheme].border }]} />
-        <Text style={[styles.dividerLabel, { color: muted }]}>{t('auth.or')}</Text>
-        <View style={[styles.dividerLine, { backgroundColor: Colors[scheme].border }]} />
-      </View>
+      {socialProviders.length > 0 ? (
+        <View style={styles.dividerRow}>
+          <View style={[styles.dividerLine, { backgroundColor: Colors[scheme].border }]} />
+          <Text style={[styles.dividerLabel, { color: muted }]}>{t('auth.or')}</Text>
+          <View style={[styles.dividerLine, { backgroundColor: Colors[scheme].border }]} />
+        </View>
+      ) : null}
 
-      <PrimaryButton
-        label={t('auth.continueApple')}
-        onPress={() => {
-          setErrorCode('provider_unavailable');
-        }}
-        disabled={!socialProvidersAvailable}
-        variant="secondary"
-        testID="sign-in-apple"
-        style={styles.social}
-      />
-      <PrimaryButton
-        label={t('auth.continueGoogle')}
-        onPress={() => {
-          setErrorCode('provider_unavailable');
-        }}
-        disabled={!socialProvidersAvailable}
-        variant="secondary"
-        testID="sign-in-google"
-        style={styles.social}
-      />
-      <Text style={[styles.socialHint, { color: muted }]} testID="sign-in-social-hint">
-        {t('auth.socialNeedsDevBuild')}
-      </Text>
+      {socialProviders.includes('apple') ? (
+        <PrimaryButton
+          label={t('auth.continueApple')}
+          onPress={() => {
+            void submitSocial('apple');
+          }}
+          disabled={busy}
+          variant="secondary"
+          testID="sign-in-apple"
+          style={styles.social}
+        />
+      ) : null}
+      {socialProviders.includes('google') ? (
+        <PrimaryButton
+          label={t('auth.continueGoogle')}
+          onPress={() => {
+            void submitSocial('google');
+          }}
+          disabled={busy}
+          variant="secondary"
+          testID="sign-in-google"
+          style={styles.social}
+        />
+      ) : null}
 
       <PrimaryButton
         label={t('auth.reportBugLink')}
@@ -286,10 +306,5 @@ const styles = StyleSheet.create({
   },
   social: {
     alignSelf: 'stretch',
-  },
-  socialHint: {
-    fontSize: 13,
-    lineHeight: 18,
-    marginTop: 4,
   },
 });

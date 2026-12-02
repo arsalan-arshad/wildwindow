@@ -59,7 +59,8 @@ describe('app.config (eas init / expo config)', () => {
       name: string;
       slug: string;
       owner?: string;
-      ios?: { bundleIdentifier?: string; googleServicesFile?: string };
+      ios?: { bundleIdentifier?: string; googleServicesFile?: string; usesAppleSignIn?: boolean };
+      plugins?: (string | [string, ...unknown[]])[];
       android?: {
         package?: string;
         googleServicesFile?: string;
@@ -74,6 +75,14 @@ describe('app.config (eas init / expo config)', () => {
     expect(parsed.owner).toBe('arsalandev');
     expect(parsed.ios?.bundleIdentifier).toBe('studio.arsalandev.wildwindow');
     expect(parsed.android?.package).toBe('studio.arsalandev.wildwindow');
+    expect(parsed.ios?.usesAppleSignIn).toBe(true);
+    const pluginNames = (parsed.plugins ?? []).map((p) => (typeof p === 'string' ? p : p[0]));
+    expect(pluginNames).toEqual(
+      expect.arrayContaining([
+        'expo-apple-authentication',
+        '@react-native-google-signin/google-signin',
+      ]),
+    );
     expect(parsed.ios?.googleServicesFile).toBe('./GoogleService-Info.plist');
     expect(parsed.android?.googleServicesFile).toBe('./google-services.json');
     expect(parsed.extra?.eas?.projectId).toBe('36e6ca10-4761-4338-b057-bee2208b142b');

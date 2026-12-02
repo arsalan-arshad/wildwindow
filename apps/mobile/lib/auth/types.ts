@@ -20,7 +20,11 @@ export type AuthErrorCode =
   | 'too_many_requests'
   | 'network'
   | 'provider_unavailable'
+  | 'provider_not_configured'
+  | 'cancelled'
   | 'unknown';
+
+export type SocialProvider = 'apple' | 'google';
 
 export class AuthClientError extends Error {
   readonly code: AuthErrorCode;
@@ -34,7 +38,7 @@ export class AuthClientError extends Error {
 
 /**
  * Injectable auth surface so tests never touch the real Firebase SDK.
- * Production wraps Firebase JS Auth (email/password); Apple/Google need EAS.
+ * Production wraps Firebase JS Auth (email/password); Apple and Google get native ID tokens first (EAS build).
  */
 export type AuthClient = {
   readonly configured: boolean;
@@ -42,6 +46,9 @@ export type AuthClient = {
   getIdToken: () => Promise<string | undefined>;
   signInWithEmailPassword: (email: string, password: string) => Promise<AuthUser>;
   createAccountWithEmailPassword: (email: string, password: string) => Promise<AuthUser>;
+  /** Social providers offered on this platform; the buttons render from this list. */
+  readonly socialProviders: readonly SocialProvider[];
+  signInWithProvider: (provider: SocialProvider) => Promise<AuthUser>;
   signOut: () => Promise<void>;
 };
 

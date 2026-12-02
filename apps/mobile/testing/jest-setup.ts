@@ -52,5 +52,18 @@ jest.mock('firebase/auth', () => ({
   createUserWithEmailAndPassword: async () => {
     throw new Error('firebase/auth mock: use AuthClient in tests');
   },
+  signInWithCredential: async () => {
+    throw new Error('firebase/auth mock: use AuthClient in tests');
+  },
+  GoogleAuthProvider: { credential: (idToken: string) => ({ providerId: 'google.com', idToken }) },
+  OAuthProvider: class OAuthProvider {
+    providerId: string;
+    constructor(providerId: string) {
+      this.providerId = providerId;
+    }
+    credential(params: { idToken: string; rawNonce?: string }) {
+      return { providerId: this.providerId, ...params };
+    }
+  },
   signOut: async () => undefined,
 }));

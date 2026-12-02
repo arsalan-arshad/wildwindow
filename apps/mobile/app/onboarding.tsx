@@ -1,5 +1,6 @@
 import { Redirect, useRouter } from 'expo-router';
 import { ActivityIndicator, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OnboardingFlow } from '@/components/onboarding/OnboardingFlow';
 import { View, useThemeColor } from '@/components/Themed';
@@ -10,6 +11,7 @@ export default function OnboardingScreen() {
   const router = useRouter();
   const { ready, onboardingComplete, finishOnboarding } = usePreferences();
   const tint = useThemeColor({}, 'tint');
+  const background = useThemeColor({}, 'background');
 
   if (!ready) {
     return (
@@ -29,16 +31,21 @@ export default function OnboardingScreen() {
   }
 
   return (
-    <OnboardingFlow
-      onComplete={handleComplete}
-      onOpenNoPin={() => {
-        router.push('/no-pin');
-      }}
-    />
+    <SafeAreaView edges={['top', 'bottom']} style={[styles.safe, { backgroundColor: background }]}>
+      <OnboardingFlow
+        onComplete={handleComplete}
+        onOpenNoPin={() => {
+          router.push('/no-pin');
+        }}
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+  },
   loading: {
     flex: 1,
     alignItems: 'center',

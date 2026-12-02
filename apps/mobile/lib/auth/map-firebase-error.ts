@@ -49,6 +49,9 @@ export function mapFirebaseAuthError(error: unknown): AuthClientError {
     case 'auth/configuration-not-found':
       code = 'not_configured';
       break;
+    case 'auth/account-exists-with-different-credential':
+      code = 'email_in_use';
+      break;
     default:
       code = 'unknown';
   }

@@ -122,15 +122,37 @@ The mobile app uses the **Firebase JS SDK** for email/password (T6.7). That need
 EXPO_PUBLIC_FIREBASE_CONFIG={"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}
 ```
 
-| Key                             | Kind            | Where                                   |
-| ------------------------------- | --------------- | --------------------------------------- |
-| `EXPO_PUBLIC_FIREBASE_CONFIG`   | Public (client) | Local `.env`, EAS env for mobile builds |
-| `EXPO_PUBLIC_API_URL`           | Public          | API origin the app calls                |
-| `EXPO_PUBLIC_SITE_URL`          | Public          | Web origin for share-card OG images     |
-| `FIREBASE_PROJECT_ID`           | Server          | API only (Railway) — T5.8               |
-| `FIREBASE_SERVICE_ACCOUNT_JSON` | **Secret**      | API only — never on mobile / EAS client |
+| Key                                | Kind            | Where                                                            |
+| ---------------------------------- | --------------- | ---------------------------------------------------------------- |
+| `EXPO_PUBLIC_FIREBASE_CONFIG`      | Public (client) | Local `.env`, EAS env for mobile builds                          |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Public (client) | Google sign-in; required on Android, optional on iOS (see below) |
+| `EXPO_PUBLIC_API_URL`              | Public          | API origin the app calls                                         |
+| `EXPO_PUBLIC_SITE_URL`             | Public          | Web origin for share-card OG images                              |
+| `FIREBASE_PROJECT_ID`              | Server          | API only (Railway) — T5.8                                        |
+| `FIREBASE_SERVICE_ACCOUNT_JSON`    | **Secret**      | API only — never on mobile / EAS client                          |
 
 Keys match [`.env.example`](../.env.example). Restrict the web API key in the Firebase console; still never commit filled env files.
+
+---
+
+## Apple and Google sign-in (T6.7)
+
+The sign-in screen (S-02) offers **Continue with Apple** (iOS only) and **Continue with Google** (iOS + Android). Both get a native ID token and exchange it with Firebase Auth (`signInWithCredential`) in `apps/mobile/lib/auth/`. They are not disabled: if a console step below is missing, the tap fails with a plain message ("That sign-in method is not set up yet") instead of a dead button. They need a **native build** (preview / production / development client); Expo Go shows "not available on this device or build".
+
+What the repo already does (no secrets committed): `expo-apple-authentication`, `expo-crypto` (nonce) and `@react-native-google-signin/google-signin` are installed and added to `app.config.ts` plugins; `ios.usesAppleSignIn: true`; the Google plugin reads the existing `GoogleService-Info.plist` / `google-services.json` and adds the reversed-client-ID URL scheme.
+
+What Arsalan must do once (then ship a new build):
+
+1. **Firebase Console -> Authentication -> Sign-in method**: enable **Apple** (no Services ID or key is needed for the native iOS flow) and **Google** (pick a support email).
+2. **Firebase Console -> Project settings -> Your apps**: for **Android** add the **SHA-1 and SHA-256** fingerprints of the signing keys (EAS: `eas credentials -p android`, plus the Play App Signing key once the app is on Play). Without them Google sign-in fails on Android.
+3. **Re-download both native files after enabling Google** (`GoogleService-Info.plist` now contains `CLIENT_ID` / `REVERSED_CLIENT_ID`; `google-services.json` gets the OAuth clients) and replace the EAS file env vars `GOOGLE_SERVICES_PLIST` and `GOOGLE_SERVICES_JSON` (or the local gitignored files).
+4. **Google web client ID**: Firebase Console -> Authentication -> Sign-in method -> Google -> _Web SDK configuration_ -> **Web client ID** (ends `.apps.googleusercontent.com`). Set it as `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` in the EAS environments (`development`, `preview`, `production`) and local `.env`. Required on Android (no ID token without it); recommended on iOS.
+5. **Apple Developer -> Identifiers -> `studio.arsalandev.wildwindow`**: Sign in with Apple is switched on by EAS from the app config on the next iOS build. Run that build interactively once (`eas build -p ios --profile production`) so EAS can regenerate the provisioning profile; non-interactive CI cannot update capabilities.
+6. **Google Cloud Console** (same project as Firebase): confirm the OAuth consent screen is configured (app name, support email, authorised domain `arsalandev.studio`) and published to production so non-test users can sign in. The iOS / Android OAuth clients are created by Firebase when the native apps are registered.
+7. **Build and test on a device**: `eas build --profile production` (or `preview`), then sign in with Apple and Google, check the account appears in Firebase Authentication, and that the profile tab shows the signed-in state. Then resubmit to App Store Connect / Play.
+8. **App Store Connect -> App Privacy**: sign-in with Apple/Google collects email and name (already covered by the email sign-in answer in `docs/STORE_READINESS.md`); no tracking.
+
+Known follow-up: Apple requires revoking the Sign in with Apple token when an account is deleted (account deletion, PRD PR6); the delete flow does not call Apple's revoke endpoint yet.
 
 ---
 
@@ -150,7 +172,7 @@ Keys match [`.env.example`](../.env.example). Restrict the web API key in the Fi
    eas build --profile development --platform all   # or preview
    ```
 
-10. Install the development build, then wire/enable `@react-native-google-signin/google-signin` + `expo-apple-authentication` (still blocked on device credentials — T6.7).
+10. Enable Apple and Google sign-in using the checklist in [Apple and Google sign-in](#apple-and-google-sign-in-t67) below, then rebuild.
 
 **Acceptance (T9.6):** `eas build --profile preview` succeeds for iOS and Android once credentials and the google-services files (local or EAS secrets) are in place.
 
@@ -297,18 +319,18 @@ Agents cannot finish steps 1–6 without these credentials, and they never publi
 
 Source of truth: `apps/mobile/app.config.ts`. Bundle ID `studio.arsalandev.wildwindow`. EAS syncs capabilities from the app config on build, so do not toggle extras by hand in the Apple Developer portal.
 
-| Item                                                                                                        | Setting         | Why                                                                                                                                                                                                                             |
-| ----------------------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NSLocationWhenInUseUsageDescription`                                                                       | **ON**          | "Use my location" in the area picker (`lib/my-location.ts`). Snapped to a res-7 cell on device; exact lat/lng is discarded.                                                                                                     |
-| `NSPhotoLibraryUsageDescription`                                                                            | **ON**          | Logbook photo picker (`expo-image-picker`). GPS EXIF is stripped on device before upload.                                                                                                                                       |
-| `ITSAppUsesNonExemptEncryption = false`                                                                     | **ON (plist)**  | Only standard HTTPS/TLS, so no export-compliance prompt per upload.                                                                                                                                                             |
-| Sign in with Apple capability                                                                               | **OFF for now** | Not installed yet (T6.7 Apple/Google buttons are disabled). Turn ON together with `expo-apple-authentication` (`ios.usesAppleSignIn: true`) when Google sign-in ships; Apple requires it if any third-party sign-in is offered. |
-| Push Notifications (`aps-environment`)                                                                      | **OFF**         | No push in the MVP (PRD W2 is post-MVP / Pro). Do not add `expo-notifications` until then.                                                                                                                                      |
-| Background Modes (location, fetch, remote-notification)                                                     | **OFF**         | `isIosBackgroundLocationEnabled: false`; no `UIBackgroundModes`. We only read location in the foreground.                                                                                                                       |
-| Always / Always-and-When-In-Use location                                                                    | **OFF**         | Only When-In-Use is requested and declared.                                                                                                                                                                                     |
-| Camera, Microphone, Contacts, Bluetooth, Motion, Face ID, Tracking (ATT / `NSUserTrackingUsageDescription`) | **OFF**         | Not used (`cameraPermission: false`, `microphonePermission: false`). No ad SDKs, no cross-app tracking; in App Store Connect answer "No" to tracking.                                                                           |
-| Associated Domains (universal links)                                                                        | **OFF for now** | Only the `wildwindow://` scheme is used. Add `applinks:wildwindow.arsalandev.studio` (plus an `apple-app-site-association` file on the web app) only when share-card links should open the app.                                 |
-| In-App Purchase                                                                                             | **OFF**         | Pro billing is post-MVP (P1.2); enable then.                                                                                                                                                                                    |
-| HealthKit, HomeKit, Apple Pay, iCloud, App Groups, Maps (MapKit entitlement)                                | **OFF**         | Not used. `react-native-maps` uses Apple Maps without a special capability.                                                                                                                                                     |
+| Item                                                                                                        | Setting         | Why                                                                                                                                                                                                             |
+| ----------------------------------------------------------------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NSLocationWhenInUseUsageDescription`                                                                       | **ON**          | "Use my location" in the area picker (`lib/my-location.ts`). Snapped to a res-7 cell on device; exact lat/lng is discarded.                                                                                     |
+| `NSPhotoLibraryUsageDescription`                                                                            | **ON**          | Logbook photo picker (`expo-image-picker`). GPS EXIF is stripped on device before upload.                                                                                                                       |
+| `ITSAppUsesNonExemptEncryption = false`                                                                     | **ON (plist)**  | Only standard HTTPS/TLS, so no export-compliance prompt per upload.                                                                                                                                             |
+| Sign in with Apple capability                                                                               | **ON**          | `ios.usesAppleSignIn: true` + `expo-apple-authentication`. Apple requires it because Google sign-in is offered (guideline 4.8). EAS adds `com.apple.developer.applesignin` to the App ID on the next iOS build. |
+| Push Notifications (`aps-environment`)                                                                      | **OFF**         | No push in the MVP (PRD W2 is post-MVP / Pro). Do not add `expo-notifications` until then.                                                                                                                      |
+| Background Modes (location, fetch, remote-notification)                                                     | **OFF**         | `isIosBackgroundLocationEnabled: false`; no `UIBackgroundModes`. We only read location in the foreground.                                                                                                       |
+| Always / Always-and-When-In-Use location                                                                    | **OFF**         | Only When-In-Use is requested and declared.                                                                                                                                                                     |
+| Camera, Microphone, Contacts, Bluetooth, Motion, Face ID, Tracking (ATT / `NSUserTrackingUsageDescription`) | **OFF**         | Not used (`cameraPermission: false`, `microphonePermission: false`). No ad SDKs, no cross-app tracking; in App Store Connect answer "No" to tracking.                                                           |
+| Associated Domains (universal links)                                                                        | **OFF for now** | Only the `wildwindow://` scheme is used. Add `applinks:wildwindow.arsalandev.studio` (plus an `apple-app-site-association` file on the web app) only when share-card links should open the app.                 |
+| In-App Purchase                                                                                             | **OFF**         | Pro billing is post-MVP (P1.2); enable then.                                                                                                                                                                    |
+| HealthKit, HomeKit, Apple Pay, iCloud, App Groups, Maps (MapKit entitlement)                                | **OFF**         | Not used. `react-native-maps` uses Apple Maps without a special capability.                                                                                                                                     |
 
 Privacy manifests are aggregated from the Expo SDK and dependencies at build time. In App Store Connect, set the privacy labels from [`STORE_READINESS.md`](STORE_READINESS.md) (coarse location is not linked to identity because it is never sent as raw coordinates).

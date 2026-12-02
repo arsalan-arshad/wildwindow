@@ -164,7 +164,6 @@
     "or": "or",
     "continueApple": "Continue with Apple",
     "continueGoogle": "Continue with Google",
-    "socialNeedsDevBuild": "Apple and Google sign-in need an EAS development build. Email works in Expo Go once Firebase is configured.",
     "notConfigured": "Sign-in is not configured on this build. Set EXPO_PUBLIC_FIREBASE_CONFIG to the Firebase web-app JSON.",
     "reportBugLink": "Report a bug",
     "signedInAnonymous": "Signed in",
@@ -176,7 +175,9 @@
       "email_in_use": "That email already has an account. Try signing in.",
       "too_many_requests": "Too many attempts. Try again later.",
       "network": "Network error. Check your connection and try again.",
-      "provider_unavailable": "That sign-in method needs a development build.",
+      "provider_unavailable": "That sign-in method is not available on this device or build. Use email instead.",
+      "provider_not_configured": "That sign-in method is not set up yet. Use email for now.",
+      "cancelled": "Sign-in was cancelled.",
       "unknown": "Something went wrong. Try again."
     }
   },
