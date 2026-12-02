@@ -210,6 +210,7 @@ export function LogbookEntryForm({
       <Text style={[styles.label, { color: muted }]}>{t('logbook.form.species')}</Text>
       <ScrollView
         horizontal
+        keyboardShouldPersistTaps="handled"
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.speciesRow}
         testID="logbook-species-row"
