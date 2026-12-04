@@ -17,6 +17,16 @@ const androidGoogleServicesFile = process.env['GOOGLE_SERVICES_JSON'] ?? './goog
 const iosGoogleServicesFile = process.env['GOOGLE_SERVICES_PLIST'] ?? './GoogleService-Info.plist';
 
 /**
+ * Maps SDK for Android key (WPO-134). Public client key — still restrict it by
+ * package + SHA-1 in Google Cloud. Empty when unset so local config and Expo Go
+ * evaluate without maps. Preview and production EAS builds must set it, then
+ * ship a new Android binary: OTA cannot add AndroidManifest meta-data.
+ * Not copied into `extra` (that would inline it into the JS bundle).
+ * See docs/EAS.md.
+ */
+const androidGoogleMapsApiKey = process.env['EXPO_PUBLIC_GOOGLE_MAPS_API_KEY']?.trim() ?? '';
+
+/**
  * Live production API (Railway). Public origin, not a secret; mirrors docs/RAILWAY.md.
  * Preview and production EAS builds must resolve to an https API — see `resolveApiUrl`.
  */
@@ -95,6 +105,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-apple-authentication',
     // Reads the Firebase plist / google-services.json already wired above (adds the reversed-client URL scheme).
     '@react-native-google-signin/google-signin',
+    // react-native-maps 1.29 (Expo SDK 58): writes com.google.android.geo.API_KEY
+    // when androidGoogleMapsApiKey is non-empty, and omits it when empty.
+    // No iosGoogleMapsApiKey — iOS stays on Apple Maps.
+    [
+      'react-native-maps',
+      {
+        androidGoogleMapsApiKey,
+      },
+    ],
     [
       'expo-location',
       {

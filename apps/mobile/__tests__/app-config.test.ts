@@ -81,8 +81,15 @@ describe('app.config (eas init / expo config)', () => {
       expect.arrayContaining([
         'expo-apple-authentication',
         '@react-native-google-signin/google-signin',
+        'react-native-maps',
       ]),
     );
+    const mapsPlugin = (parsed.plugins ?? []).find(
+      (plugin) => (typeof plugin === 'string' ? plugin : plugin[0]) === 'react-native-maps',
+    );
+    expect(Array.isArray(mapsPlugin) ? mapsPlugin[1] : undefined).toEqual({
+      androidGoogleMapsApiKey: '',
+    });
     expect(parsed.ios?.googleServicesFile).toBe('./GoogleService-Info.plist');
     expect(parsed.android?.googleServicesFile).toBe('./google-services.json');
     expect(parsed.extra?.eas?.projectId).toBe('36e6ca10-4761-4338-b057-bee2208b142b');
@@ -369,6 +376,28 @@ describe('app.config (eas init / expo config)', () => {
         }),
       ) as { extra?: { apiUrl?: string } };
       expect(parsed.extra?.apiUrl).toBe('https://api.example.test');
+    });
+
+    it('passes EXPO_PUBLIC_GOOGLE_MAPS_API_KEY to the react-native-maps plugin only', () => {
+      const parsed = JSON.parse(
+        run({
+          EXPO_PUBLIC_GOOGLE_MAPS_API_KEY: '  maps-key-for-test  ',
+        }),
+      ) as {
+        plugins?: (string | [string, Record<string, unknown>?])[];
+        extra?: Record<string, unknown>;
+        android?: { config?: { googleMaps?: { apiKey?: string } } };
+      };
+      const mapsPlugin = (parsed.plugins ?? []).find(
+        (plugin) => (typeof plugin === 'string' ? plugin : plugin[0]) === 'react-native-maps',
+      );
+      expect(mapsPlugin).toEqual([
+        'react-native-maps',
+        { androidGoogleMapsApiKey: 'maps-key-for-test' },
+      ]);
+      // expo-maps field stays unset; iOS must not switch to Google Maps.
+      expect(parsed.android?.config?.googleMaps?.apiKey).toBeUndefined();
+      expect(parsed.extra?.['googleMapsApiKey']).toBeUndefined();
     });
   });
 });
