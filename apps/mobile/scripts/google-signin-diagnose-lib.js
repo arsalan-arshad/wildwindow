@@ -268,7 +268,7 @@ export function runChecks(input) {
       id: 'android-clients',
       status: 'pass',
       title: 'Android OAuth clients (client_type 1) present with certificate hashes',
-      detail: `SHA-1 hashes in file (${androidHashes.length}): ${androidHashes.map(formatFingerprint).join(', ')}`,
+      detail: `${androidHashes.length} SHA-1 certificate hash(es) registered for ${packageName} (values not printed; compare in Firebase Console).`,
     });
   }
 
@@ -290,7 +290,7 @@ export function runChecks(input) {
       id: 'web-clients',
       status: 'pass',
       title: 'Web OAuth client (client_type 3) present',
-      detail: `client_type 3 IDs: ${webClients.join(', ')}`,
+      detail: `${webClients.length} client_type 3 entr${webClients.length === 1 ? 'y' : 'ies'} in file (IDs not printed).`,
     });
   }
 
@@ -331,7 +331,7 @@ export function runChecks(input) {
           title: `SHA-1 ${formatFingerprint(sha)} is in google-services.json`,
           detail:
             androidHashes.length > 0
-              ? `Not in file. File has: ${androidHashes.map(formatFingerprint).join(', ')}`
+              ? `Not in file: none of the ${androidHashes.length} registered hash(es) equals this SHA-1 (file values not printed).`
               : 'File has no Android certificate hashes.',
           next: 'Add this SHA-1 under Firebase Console -> Project settings -> Android app, wait a few minutes, re-download google-services.json, update the EAS GOOGLE_SERVICES_JSON file env, and create a NEW native build (OTA cannot change it). Also confirm this is the key that signed the installed build (Play App Signing key for Play installs).',
         });
@@ -421,11 +421,17 @@ function webIdMatchCheck(value, sources, parsed, webClients) {
       `Does not end with ${GOOGLE_CLIENT_ID_SUFFIX} (wrong value or stray whitespace/quotes?).`,
     );
   }
-  const other = parsed.oauthClients.find((c) => c.clientId === value);
-  if (other !== undefined) {
-    reasons.push(
-      `It IS in the file, but as client_type ${other.clientType}${other.clientType === 1 ? ' (Android)' : other.clientType === 2 ? ' (iOS)' : ''}, not type 3 (Web).`,
-    );
+  // Only booleans / counts derived from the file are reported, never its raw IDs.
+  const entries = parsed.oauthClients;
+  if (entries.some((c) => c.clientId === value && c.clientType === 1)) {
+    reasons.push('It IS in the file, but as client_type 1 (Android), not type 3 (Web).');
+  } else if (entries.some((c) => c.clientId === value && c.clientType === 2)) {
+    reasons.push('It IS in the file, but as client_type 2 (iOS), not type 3 (Web).');
+  } else if (entries.some((c) => c.clientId === value)) {
+    reasons.push('It IS in the file, but not as client_type 3 (Web).');
+  }
+  if (webClients.some((id) => id !== value && id.toLowerCase() === value.trim().toLowerCase())) {
+    reasons.push('It differs from a client_type 3 entry only by whitespace or letter case.');
   }
   const idProject = projectNumberOfClientId(value);
   if (
@@ -438,7 +444,7 @@ function webIdMatchCheck(value, sources, parsed, webClients) {
     );
   }
   reasons.push(
-    `client_type 3 IDs in file: ${webClients.length > 0 ? webClients.join(', ') : '(none)'}`,
+    `google-services.json has ${webClients.length} client_type 3 entr${webClients.length === 1 ? 'y' : 'ies'} (IDs not printed; compare in Firebase Console).`,
   );
   return {
     id: 'web-id-match',

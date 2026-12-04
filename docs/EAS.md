@@ -178,7 +178,7 @@ When sign-in fails for a setup or unexpected reason, the sign-in screen shows a 
 
 #### Diagnostic script (`google:10` / `provider_not_configured`)
 
-`apps/mobile/scripts/google-signin-diagnose.mjs` compares the downloaded `google-services.json`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` and the signing SHA-1 of the **installed** build, and prints PASS / FAIL / SKIP per check with a next action. It diagnoses only; it changes nothing and a clean report does not prove sign-in works. Plain Node, no install needed. It prints only public values (client IDs, certificate hashes, package, project id/number) and reads only the one env key from `.env` / EAS output.
+`apps/mobile/scripts/google-signin-diagnose.mjs` compares the downloaded `google-services.json`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` and the signing SHA-1 of the **installed** build, and prints PASS / FAIL / SKIP per check with a next action. It diagnoses only; it changes nothing and a clean report does not prove sign-in works. Plain Node, no install needed. It never prints OAuth client IDs or certificate hashes read from `google-services.json` (it reports counts and match/mismatch only; compare values in Firebase Console). It echoes only what you pass in (`--sha1`, Web client ID) plus package and project id/number, and reads only the one env key from `.env` / EAS output.
 
 ```bash
 cd apps/mobile

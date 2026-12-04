@@ -250,4 +250,44 @@ describe('runChecks', () => {
   it('never prints api keys in the report', () => {
     expect(formatReport(run(googleServices()))).not.toContain('SHOULD_NOT_BE_PRINTED');
   });
+
+  it('never prints OAuth client IDs or certificate hashes read from google-services.json', () => {
+    const suppliedWeb = `${PROJECT_NUMBER}-typo.apps.googleusercontent.com`;
+    const scenarios = [
+      run(googleServices(), {
+        sha1: [SHA1_OTHER],
+        webClientIds: [{ source: 'env', value: suppliedWeb }],
+      }),
+      run(googleServices(), {
+        sha1: [SHA1_OTHER],
+        webClientIds: [{ source: 'env', value: ANDROID_ID }],
+      }),
+      run(googleServices(), {
+        sha1: [],
+        webClientIds: [{ source: 'env', value: WEB_ID.toUpperCase() }],
+      }),
+    ];
+    for (const checks of scenarios) {
+      const output = `${formatReport(checks)}\n${JSON.stringify(checks)}`;
+      expect(output).not.toContain(SHA1_HEX);
+      expect(output).not.toContain(formatFingerprint(SHA1_HEX));
+      expect(output).not.toContain(WEB_ID);
+      expect(output).not.toContain('webwebweb');
+    }
+  });
+
+  it('reports counts and a PASS for matches without echoing the file values', () => {
+    const checks = run(googleServices());
+    expect(checks.find((c) => c.id === 'android-clients')?.detail).toContain('1 SHA-1');
+    expect(checks.find((c) => c.id === 'web-clients')?.detail).toContain('1 client_type 3 entry');
+  });
+
+  it('hints at case / whitespace differences without printing the file value', () => {
+    const checks = run(googleServices(), {
+      webClientIds: [{ source: 'env', value: WEB_ID.toUpperCase() }],
+    });
+    expect(checks.find((c) => c.id === 'web-id-match')?.detail).toContain(
+      'whitespace or letter case',
+    );
+  });
 });
