@@ -176,6 +176,26 @@ When sign-in fails for a setup or unexpected reason, the sign-in screen shows a 
 | `firebase:auth/invalid-credential`                                   | Firebase rejected the Google ID token                      | Confirm `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` belongs to the **same** Firebase project as `EXPO_PUBLIC_FIREBASE_CONFIG` and matches Firebase's Google _Web SDK configuration_.                                                                                                                                                                                         |
 | `firebase:auth/invalid-api-key` / `firebase:auth/app-not-authorized` | Firebase Web API key rejected the mobile request           | Check `EXPO_PUBLIC_FIREBASE_CONFIG` and remove any HTTP-referrer restriction on the Firebase Web API key in Google Cloud Console.                                                                                                                                                                                                                                   |
 
+#### Diagnostic script (`google:10` / `provider_not_configured`)
+
+`apps/mobile/scripts/google-signin-diagnose.mjs` compares the downloaded `google-services.json`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` and the signing SHA-1 of the **installed** build, and prints PASS / FAIL / SKIP per check with a next action. It diagnoses only; it changes nothing and a clean report does not prove sign-in works. Plain Node, no install needed. It never prints OAuth client IDs or certificate hashes read from `google-services.json` (it reports counts and match/mismatch only; compare values in Firebase Console). It echoes only what you pass in (`--sha1`, Web client ID) plus package and project id/number, and reads only the one env key from `.env` / EAS output.
+
+```bash
+cd apps/mobile
+# google-services.json: first arg, $GOOGLE_SERVICES_JSON, ./ or apps/mobile/ (gitignored download)
+pnpm diagnose:google-signin -- ./google-services.json \
+  --sha1 AA:BB:...:FF \
+  --web-client-id 1234-abc.apps.googleusercontent.com   # optional; else env / .env / --eas-env
+```
+
+| Input                                 | Source                                                                                                                                                                                                                                                                  |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web client ID                         | `--web-client-id`, `$EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, `apps/mobile/.env*`, repo-root `.env*`, `--eas-env preview` (runs `eas env:list`, best effort), or `--eas-env-file <saved output>`. Differing values fail.                                                      |
+| SHA-1 of the installed build's signer | `--sha1` (colons optional, repeatable) or `--fingerprints-file <file>`: paste any text containing fingerprints (`eas credentials -p android` keystore output, `keytool -list -v`, Play Console App signing page). SHA-1 and SHA-256 are auto-detected. `-` reads stdin. |
+| SHA-256                               | Informational only: `google-services.json` records `certificate_hash` as SHA-1, so SHA-256 cannot be verified from the file.                                                                                                                                            |
+
+Checks: file parses and lists the Android package; `client_type 1` entries carry certificate hashes (an empty `oauth_client` means the file was downloaded before Google sign-in / the SHA-1 was set up); a `client_type 3` (Web) entry exists; the Web client ID equals a `client_type 3` ID (and is not a type 1/2 ID or from another project number); each supplied SHA-1 is in the file. Exit code `1` when any check fails, `2` for bad usage; add `--json` for machine-readable output (`--help` lists all options). Run it once per EAS environment's file (`GOOGLE_SERVICES_JSON`) and with the SHA-1 of the Play App Signing key when testing a Play install. Unit tests: `apps/mobile/__tests__/google-signin-diagnose.test.ts`.
+
 ### Sign in with Apple token revocation on account delete (WPO-125)
 
 Apple requires apps that offer Sign in with Apple to revoke the user's Apple token when the account is deleted (App Review 5.1.1(v), PRD PR6). Flow:
