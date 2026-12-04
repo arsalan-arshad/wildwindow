@@ -279,7 +279,12 @@ describe('app.config (eas init / expo config)', () => {
     };
     const eas = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'eas.json'), 'utf8')) as {
       build: Record<string, Profile>;
-      submit: { production: { android?: { track?: string; releaseStatus?: string } } };
+      submit: {
+        production: {
+          ios?: { ascAppId?: string };
+          android?: { track?: string; releaseStatus?: string };
+        };
+      };
     };
     for (const name of ['development', 'preview', 'production']) {
       expect(eas.build[name]?.extends).toBe('base');
@@ -290,6 +295,8 @@ describe('app.config (eas init / expo config)', () => {
       expect(eas.build[name]?.env?.['EXPO_PUBLIC_SITE_URL']).toMatch(/^https:\/\//);
     }
     expect(eas.build['production']?.android?.buildType).toBe('app-bundle');
+    expect(eas.submit.production.ios?.ascAppId).toMatch(/^\d+$/);
+    expect(eas.submit.production.ios?.ascAppId).toBe('6841809253');
     expect(eas.submit.production.android?.track).toBe('internal');
     expect(eas.submit.production.android?.releaseStatus).toBe('draft');
 

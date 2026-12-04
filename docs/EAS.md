@@ -330,7 +330,7 @@ Never add `FIREBASE_SERVICE_ACCOUNT_JSON`, database URLs or other server secrets
 2. [App Store Connect](https://appstoreconnect.apple.com) → **Apps → + → New App**: platform iOS, name **WildWindow**, bundle ID `studio.arsalandev.wildwindow` (register it under Certificates, Identifiers & Profiles first if it is not in the list; the first `eas build` can also register it), SKU e.g. `wildwindow-ios`.
 3. **Users and Access → Integrations → App Store Connect API → Team Keys → +**: access **App Manager**, download the `.p8` once, note the Key ID and Issuer ID.
 4. In a terminal: `cd apps/mobile && eas credentials --platform ios` → production → set up **App Store Connect API key** (upload the `.p8`) and let EAS generate the distribution certificate + provisioning profile.
-5. Optional: put the numeric Apple ID of the app (App Store Connect → App Information) into `eas.json` `submit.production.ios.ascAppId` to skip lookup.
+5. Committed in `eas.json`: `submit.production.ios.ascAppId` (`6841809253`, the numeric Apple ID from App Store Connect → App Information — public, not a secret). This is **required** for non-interactive iOS auto-submit builds (Git-triggered EAS builds with `autoSubmit: true` and `deploy-to-production.yml`); without it EAS fails in `Resolve build configuration` with `Set ascAppId in the submit profile (eas.json)`.
 6. Fill the store listing, privacy labels and age rating from [`docs/STORE_READINESS.md`](STORE_READINESS.md), and add screenshots.
 
 ### 4. Google Play (Android)
