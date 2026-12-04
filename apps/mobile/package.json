@@ -9,10 +9,11 @@
     "ios": "expo start --go --ios",
     "web": "expo start --web",
     "start:dev-client": "expo start --dev-client",
-    "lint": "eslint app components constants lib providers testing __tests__ --max-warnings=0",
+    "lint": "eslint app components constants lib providers testing __tests__ scripts --max-warnings=0",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "jest",
     "config:check": "expo config --json",
+    "diagnose:google-signin": "node scripts/google-signin-diagnose.mjs",
     "export:web": "expo export --platform web",
     "eas-build-post-install": "cd ../.. && pnpm turbo run build --filter='mobile^...'"
   },
