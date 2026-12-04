@@ -176,6 +176,61 @@ When sign-in fails for a setup or unexpected reason, the sign-in screen shows a 
 | `firebase:auth/invalid-credential`                                   | Firebase rejected the Google ID token                      | Confirm `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` belongs to the **same** Firebase project as `EXPO_PUBLIC_FIREBASE_CONFIG` and matches Firebase's Google _Web SDK configuration_.                                                                                                                                                                                         |
 | `firebase:auth/invalid-api-key` / `firebase:auth/app-not-authorized` | Firebase Web API key rejected the mobile request           | Check `EXPO_PUBLIC_FIREBASE_CONFIG` and remove any HTTP-referrer restriction on the Firebase Web API key in Google Cloud Console.                                                                                                                                                                                                                                   |
 
+#### Runbook: fixing `google:10` (`DEVELOPER_ERROR`) step by step
+
+`google:10` means Google Play Services could not match the app (package `studio.arsalandev.wildwindow` + the **SHA-1 of the key that signed the installed APK**) to an Android OAuth client in the Firebase / Google Cloud project, or the `webClientId` handed to `GoogleSignin.configure` is not a Web client of that project. The Sentry event carries `extra.provider=google`, `extra.stage=native`, `extra.authErrorCode=provider_not_configured`, `extra.detailCode=google:10`. It does **not** carry the signing fingerprint or the EAS channel (Sentry `environment` is `production` for every release build), so identify the installed build from its Sentry release / build number and how it was installed (Play track vs sideloaded EAS APK).
+
+Which fingerprint matters is decided by **how the failing device got the app**:
+
+| Installed from                                        | Signed with                   | Fingerprint to register                                          |
+| ----------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------- |
+| Play Internal / Closed / Open / Production            | **Play App Signing key**      | Play Console -> App signing key certificate (SHA-1 + SHA-256)    |
+| EAS `preview` or `development` APK (sideload / link)  | EAS Android keystore          | `eas credentials -p android` for that profile (SHA-1 + SHA-256)  |
+| EAS `production` AAB sideloaded via `bundletool` only | EAS keystore (upload key)     | `eas credentials -p android` for `production` (SHA-1 + SHA-256)  |
+| Local `gradlew assembleDebug`                         | `~/.android/debug.keystore`   | `keytool` debug command above                                    |
+
+Register **all** of the rows you use, not just one. Steps:
+
+1. **Collect EAS fingerprints** (once per profile; the `preview` and `production` profiles can use different keystores):
+
+   ```bash
+   cd apps/mobile
+   eas credentials -p android
+   # choose build profile: production   -> Keystore -> note SHA1 and SHA256
+   eas credentials -p android
+   # choose build profile: preview      -> Keystore -> note SHA1 and SHA256
+   ```
+
+   If two profiles print the same fingerprints they share a keystore; register it once. Fingerprints are public certificate hashes (not secrets), but never copy the keystore file or its passwords into the repo or chat.
+
+2. **Collect the Play App Signing fingerprints**: Play Console -> WildWindow -> **Test and release -> Setup -> App signing** -> section **App signing key certificate** (not _Upload key certificate_) -> copy **SHA-1** and **SHA-256**. This is the one that matters for every Play-installed build, including Internal testing.
+
+3. **Add them to Firebase**: Firebase Console -> Project settings -> Your apps -> Android `studio.arsalandev.wildwindow` -> **Add fingerprint**, once per SHA-1 and once per SHA-256 (EAS production, EAS preview, Play App Signing). Firebase rejects a fingerprint already registered on a different Android OAuth client with the same package in the same Google Cloud project; remove the stale client in Google Cloud -> Credentials first.
+
+4. **Re-download `google-services.json`** (Project settings -> the same Android app -> **google-services.json**) and check it:
+
+   ```bash
+   jq '[.client[].oauth_client[] | {client_type, hash: .android_info.certificate_hash}]' google-services.json
+   ```
+
+   Expect one `client_type: 1` entry per registered SHA-1 (`hash` is the SHA-1 in lower-case hex without colons; compare with the Play and EAS values) and at least one `client_type: 3` (Web) entry. An empty `oauth_client` array means Google sign-in is not enabled or the fingerprints did not save.
+
+5. **Update the EAS file secret** `GOOGLE_SERVICES_JSON` in **each** environment you build (`production`, `preview`, `development`): expo.dev -> wildwindow -> Environment variables, or
+
+   ```bash
+   cd apps/mobile
+   eas env:create --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --environment production --force
+   eas env:create --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --environment preview --force
+   ```
+
+   Delete the local copy afterwards if you do not need it (the file is git-ignored).
+
+6. **Verify the Web client ID**: `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (Plain text, in every EAS environment) must equal the `client_id` of the `client_type: 3` entry in the new `google-services.json` (Firebase -> Authentication -> Sign-in method -> Google -> Web SDK configuration -> Web client ID). It must **not** be the Android (`client_type: 1`) or iOS client ID, and must be from the same project as `EXPO_PUBLIC_FIREBASE_CONFIG`. Check with `eas env:list --environment production`.
+
+7. **Wait and retest**: Google needs roughly 5–15 minutes to propagate fingerprints. Fingerprints registered in Firebase take effect server-side for the existing build, so retest the **already installed** build first (force-stop, reopen). Rebuild with the new `GOOGLE_SERVICES_JSON` (`eas build -p android --profile production`, then submit / upload to Play) so the shipped config matches; a JS-only OTA does **not** change native config. If the same `Error code: google:10` still shows on the installed build, the installed signer is not one you registered: compare `keytool -printcert -jarfile app.apk` (sideloaded APK) or the Play App signing key with the Firebase list.
+
+The fix is **not** confirmed until a device sign-in succeeds and the account appears in Firebase Authentication -> Users.
+
 ### Sign in with Apple token revocation on account delete (WPO-125)
 
 Apple requires apps that offer Sign in with Apple to revoke the user's Apple token when the account is deleted (App Review 5.1.1(v), PRD PR6). Flow:
