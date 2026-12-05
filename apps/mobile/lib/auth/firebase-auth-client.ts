@@ -27,7 +27,7 @@ import {
 } from '@/lib/auth/social-credentials';
 import { AuthClientError, type AuthClient, type AuthUser } from '@/lib/auth/types';
 import { deviceStorage } from '@/lib/device-storage';
-import { captureException } from '@/lib/sentry';
+import { addAuthFailureBreadcrumb, captureException } from '@/lib/sentry';
 
 type AsyncStorageLike = {
   getItem: (key: string) => Promise<string | null>;
@@ -175,6 +175,10 @@ export function createFirebaseAuthClient(
         stage: 'native' | 'firebase',
       ): AuthClientError => {
         if (mapped.code !== 'cancelled') {
+          addAuthFailureBreadcrumb({
+            code: mapped.code,
+            ...(mapped.detailCode !== undefined ? { detailCode: mapped.detailCode } : {}),
+          });
           captureException(mapped, {
             provider,
             stage,

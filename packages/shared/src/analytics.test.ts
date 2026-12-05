@@ -99,4 +99,22 @@ describe('analytics wrapper (T9.1)', () => {
     expect(ANALYTICS_EVENT_ALLOWLIST.forecast_viewed).toEqual(['taxonId', 'tier', 'region']);
     expect(POSTHOG_EU_HOST).toBe('https://eu.i.posthog.com');
   });
+
+  it('allowlists auth_sign_in_failed with code + detailCode only (WPO-136)', () => {
+    expect(ANALYTICS_EVENT_ALLOWLIST.auth_sign_in_failed).toEqual(['code', 'detailCode']);
+    expect(
+      sanitizeAnalyticsEvent('auth_sign_in_failed', {
+        code: 'provider_not_configured',
+        detailCode: 'google:10',
+        email: 'drop@example.com',
+        idToken: 'drop-me',
+      }),
+    ).toEqual({
+      name: 'auth_sign_in_failed',
+      properties: {
+        code: 'provider_not_configured',
+        detailCode: 'google:10',
+      },
+    });
+  });
 });

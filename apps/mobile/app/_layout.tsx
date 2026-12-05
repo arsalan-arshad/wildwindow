@@ -10,6 +10,7 @@ import { useColorScheme } from '@/components/useColorScheme';
 import { View } from '@/components/Themed';
 import Colors from '@/constants/Colors';
 import { initAnalytics } from '@/lib/analytics';
+import { warnIfAndroidGoogleWebClientIdMissing } from '@/lib/auth/google-config';
 import { stackScreenOptions } from '@/lib/navigation-options';
 import { initSentry } from '@/lib/sentry';
 import { usePreferences } from '@/lib/preferences-context';
@@ -24,6 +25,7 @@ export const unstable_settings = {
 SplashScreen.preventAutoHideAsync();
 initSentry();
 initAnalytics();
+warnIfAndroidGoogleWebClientIdMissing();
 
 const LightNavTheme = {
   ...DefaultTheme,

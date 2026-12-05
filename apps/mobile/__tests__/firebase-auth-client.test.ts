@@ -10,6 +10,10 @@ const mockSignInWithCredential = jest.fn<
   [unknown, unknown]
 >();
 const mockCaptureException = jest.fn<void, [unknown, Record<string, unknown> | undefined]>();
+const mockAddAuthFailureBreadcrumb = jest.fn<
+  void,
+  [{ readonly code: string; readonly detailCode?: string }]
+>();
 
 jest.mock('firebase/app', () => ({
   getApps: () => [{ name: '[DEFAULT]' }],
@@ -41,6 +45,8 @@ jest.mock('firebase/auth', () => ({
 jest.mock('@/lib/sentry', () => ({
   captureException: (error: unknown, context?: Record<string, unknown>) =>
     mockCaptureException(error, context),
+  addAuthFailureBreadcrumb: (failure: { readonly code: string; readonly detailCode?: string }) =>
+    mockAddAuthFailureBreadcrumb(failure),
 }));
 
 const VALID_CONFIG = JSON.stringify({
@@ -97,6 +103,10 @@ describe('createFirebaseAuthClient signInWithProvider (WPO-128)', () => {
     const err = await errorOf(client.signInWithProvider('google'));
     expect(err.code).toBe('provider_not_configured');
     expect(err.detailCode).toBe('firebase:auth/invalid-credential');
+    expect(mockAddAuthFailureBreadcrumb).toHaveBeenCalledWith({
+      code: 'provider_not_configured',
+      detailCode: 'firebase:auth/invalid-credential',
+    });
     expect(mockCaptureException).toHaveBeenCalledWith(err, {
       provider: 'google',
       stage: 'firebase',
@@ -122,6 +132,10 @@ describe('createFirebaseAuthClient signInWithProvider (WPO-128)', () => {
 
     const err = await errorOf(client.signInWithProvider('google'));
     expect(err).toBe(nativeErr);
+    expect(mockAddAuthFailureBreadcrumb).toHaveBeenCalledWith({
+      code: 'provider_not_configured',
+      detailCode: 'google:10',
+    });
     expect(mockCaptureException).toHaveBeenCalledWith(nativeErr, {
       provider: 'google',
       stage: 'native',
@@ -137,6 +151,7 @@ describe('createFirebaseAuthClient signInWithProvider (WPO-128)', () => {
 
     const err = await errorOf(client.signInWithProvider('google'));
     expect(err.code).toBe('cancelled');
+    expect(mockAddAuthFailureBreadcrumb).not.toHaveBeenCalled();
     expect(mockCaptureException).not.toHaveBeenCalled();
   });
 });
