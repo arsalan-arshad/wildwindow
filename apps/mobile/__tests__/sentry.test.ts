@@ -1,4 +1,9 @@
-import { captureException, initSentry, isSentryEnabled } from '@/lib/sentry';
+import {
+  addAuthFailureBreadcrumb,
+  captureException,
+  initSentry,
+  isSentryEnabled,
+} from '@/lib/sentry';
 import * as Sentry from '@sentry/react-native';
 import Constants from 'expo-constants';
 
@@ -17,6 +22,7 @@ describe('mobile sentry (T9.1 / WPO-129)', () => {
     }
     jest.mocked(Sentry.init).mockClear();
     jest.mocked(Sentry.captureException).mockClear();
+    jest.mocked(Sentry.addBreadcrumb).mockClear();
     initSentry();
   });
 
@@ -69,5 +75,17 @@ describe('mobile sentry (T9.1 / WPO-129)', () => {
     expect(Sentry.init).toHaveBeenCalledTimes(1);
     const options = jest.mocked(Sentry.init).mock.calls[0]?.[0] as unknown as { dsn: string };
     expect(options.dsn).toBe('https://extra@sentry.invalid/2');
+  });
+
+  it('records auth failure breadcrumbs with code + detailCode only (WPO-136)', () => {
+    process.env['EXPO_PUBLIC_SENTRY_DSN'] = 'https://example@sentry.invalid/1';
+    initSentry();
+    addAuthFailureBreadcrumb({ code: 'provider_not_configured', detailCode: 'google:10' });
+    expect(Sentry.addBreadcrumb).toHaveBeenCalledWith({
+      category: 'auth',
+      level: 'error',
+      message: 'sign_in_failed',
+      data: { code: 'provider_not_configured', detailCode: 'google:10' },
+    });
   });
 });

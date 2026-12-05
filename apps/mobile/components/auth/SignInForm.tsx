@@ -14,6 +14,7 @@ import { Text, View, useThemeColor } from '@/components/Themed';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { authErrorCode, authErrorDetailCode, useAuth } from '@/lib/auth/auth-context';
+import { logAuthFailure } from '@/lib/auth/log-auth-failure';
 import type { AuthErrorCode, SocialProvider } from '@/lib/auth/types';
 import { getLayoutDirection } from '@/lib/i18n';
 
@@ -101,6 +102,7 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
     setErrorCode(code);
     const detail = authErrorDetailCode(error);
     setErrorDetailCode(detail !== undefined && DIAGNOSTIC_ERROR_CODES.has(code) ? detail : null);
+    logAuthFailure(code, detail);
   }
 
   async function submit() {

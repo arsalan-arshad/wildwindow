@@ -32,6 +32,8 @@ export const ANALYTICS_EVENT_ALLOWLIST = {
   onboarding_completed: ['region'],
   challenge_viewed: ['slug', 'region'],
   share_card_created: ['kind', 'region'],
+  /** Non-PII auth failure diagnostics only — never tokens, email, or idToken. */
+  auth_sign_in_failed: ['code', 'detailCode'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type AnalyticsEventName = keyof typeof ANALYTICS_EVENT_ALLOWLIST;

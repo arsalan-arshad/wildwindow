@@ -68,6 +68,37 @@ export function isSentryEnabled(): boolean {
 /**
  * Capture an exception. Logs in development when Sentry is not configured.
  */
+export type AuthFailureBreadcrumb = {
+  readonly code: string;
+  readonly detailCode?: string;
+};
+
+/**
+ * Record a non-PII auth failure breadcrumb (code + detailCode only).
+ * Safe no-op when Sentry is not configured.
+ */
+export function addAuthFailureBreadcrumb(failure: AuthFailureBreadcrumb): void {
+  if (initializedDsn === undefined) {
+    initSentry();
+  }
+  const data: Record<string, string> = { code: failure.code };
+  if (failure.detailCode !== undefined && failure.detailCode.length > 0) {
+    data['detailCode'] = failure.detailCode;
+  }
+  if (initializedDsn !== undefined) {
+    Sentry.addBreadcrumb({
+      category: 'auth',
+      level: 'error',
+      message: 'sign_in_failed',
+      data,
+    });
+    return;
+  }
+  if (process.env['NODE_ENV'] !== 'production') {
+    console.warn('[sentry]', 'auth breadcrumb', data);
+  }
+}
+
 export function captureException(error: SentryLikeError, context?: Record<string, unknown>): void {
   if (initializedDsn === undefined) {
     initSentry();
