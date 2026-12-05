@@ -4,14 +4,14 @@ WildWindow’s Expo app lives in [`apps/mobile`](../apps/mobile). EAS project id
 
 Committed config:
 
-| Path                                                                                              | Role                                                                             |
-| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| [`apps/mobile/app.config.ts`](../apps/mobile/app.config.ts)                                       | `owner`/`slug`/`extra.eas.projectId`, `googleServicesFile`, EAS Update URL       |
-| [`apps/mobile/eas.json`](../apps/mobile/eas.json)                                                 | Build profiles `development`, `preview`, `production` + Update channels          |
-| [`apps/mobile/.eas/workflows/`](../apps/mobile/.eas/workflows/)                                   | EAS Workflows: development/preview builds, production deploy+submit, preview OTA |
-| [`apps/mobile/google-services.json.example`](../apps/mobile/google-services.json.example)         | Shape-only Android placeholder (not a real project)                              |
-| [`apps/mobile/GoogleService-Info.plist.example`](../apps/mobile/GoogleService-Info.plist.example) | Shape-only iOS placeholder (not a real project)                                  |
-| [`apps/mobile/README.md`](../apps/mobile/README.md)                                               | Short drop-path + env reminder                                                   |
+| Path                                                                                              | Role                                                                                            |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [`apps/mobile/app.config.ts`](../apps/mobile/app.config.ts)                                       | `owner`/`slug`/`extra.eas.projectId`, `googleServicesFile`, Maps API key plugin, EAS Update URL |
+| [`apps/mobile/eas.json`](../apps/mobile/eas.json)                                                 | Build profiles `development`, `preview`, `production` + Update channels                         |
+| [`apps/mobile/.eas/workflows/`](../apps/mobile/.eas/workflows/)                                   | EAS Workflows: development/preview builds, production deploy+submit, preview OTA                |
+| [`apps/mobile/google-services.json.example`](../apps/mobile/google-services.json.example)         | Shape-only Android placeholder (not a real project)                                             |
+| [`apps/mobile/GoogleService-Info.plist.example`](../apps/mobile/GoogleService-Info.plist.example) | Shape-only iOS placeholder (not a real project)                                                 |
+| [`apps/mobile/README.md`](../apps/mobile/README.md)                                               | Short drop-path + env reminder                                                                  |
 
 Icons / splash already live under `apps/mobile/assets/images/` (synced from `assets/`).
 
@@ -137,6 +137,37 @@ Keys match [`.env.example`](../.env.example). Restrict the web API key in the Fi
 
 ---
 
+## Android Maps API key (WPO-134)
+
+The area picker coarse cell map ([`apps/mobile/components/area/CoarseCellMap.tsx`](../apps/mobile/components/area/CoarseCellMap.tsx)) uses `react-native-maps` 1.29. On Android that provider is Google Maps. A native binary whose `AndroidManifest.xml` has no `com.google.android.geo.API_KEY` crashes with:
+
+`API key not found. Check that <meta-data android:name="com.google.android.geo.API_KEY" ...>`
+
+`app.config.ts` reads `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` and passes it to the **`react-native-maps` config plugin** as `androidGoogleMapsApiKey`. That is the Expo SDK 58 path for this library (not `expo-maps`, and not a literal `process.env…` string inside `app.json`). The plugin writes `<meta-data android:name="com.google.android.geo.API_KEY" …>` during prebuild when the value is non-empty, and omits the tag when it is empty. Empty is fine for local config and Expo Go. **Preview and production need the key.** iOS stays on Apple Maps: do not set `iosGoogleMapsApiKey` (no MapKit entitlement; see the capability table below).
+
+This key is a **Maps SDK for Android** API key. It is not the Firebase web API key inside `EXPO_PUBLIC_FIREBASE_CONFIG`, and it is not `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`.
+
+What Arsalan must do once, then ship a **new Android binary**. An OTA update cannot add or change AndroidManifest meta-data, so installed builds keep crashing until they are replaced by a binary that was prebuilt with the variable set.
+
+1. In Google Cloud Console, use the same project as Firebase: **`wildwindow-3bb56`** (project number **`596238069543`**).
+   - **APIs & Services → Library** → enable **Maps SDK for Android**.
+   - **APIs & Services → Credentials → Create credentials → API key**.
+   - Edit the key. **Application restrictions → Android apps.** Add package **`studio.arsalandev.wildwindow`** once per signing certificate **SHA-1**:
+     - EAS keystore for each profile that opens the map (`cd apps/mobile && eas credentials -p android` → **Keystore** → **SHA1**): **preview**, **production**, and **development** if those builds show the map.
+     - **Google Play App Signing** SHA-1 for any Play install (Play Console → WildWindow → **Test and release → App integrity → App signing → App signing key certificate**). Play re-signs the uploaded AAB, so the upload-key SHA-1 alone does not match Play installs.
+   - **API restrictions:** restrict the key to **Maps SDK for Android**.
+2. Expo dashboard → project **wildwindow** → **Environment variables**. Create **`EXPO_PUBLIC_GOOGLE_MAPS_API_KEY`** as visibility **Plain text** (EAS rejects secret visibility for `EXPO_PUBLIC_*`) on **preview** and **production**. Add **development** as well when those builds should show the map. Do not commit the value. Do not put it in `eas.json`.
+3. Rebuild Android (`eas build --profile preview` or `production`, platform android) and install that binary. The Sentry crash stops only on builds that had the variable set when the manifest was generated.
+
+Local prebuild can read the same name from `apps/mobile/.env` (gitignored; Expo loads `.env` from the mobile project root, not the repo root). EAS cloud builds read the dashboard variable.
+
+```bash
+# apps/mobile/.env or EAS Plain text — value is a Maps SDK for Android key, not committed
+EXPO_PUBLIC_GOOGLE_MAPS_API_KEY=
+```
+
+---
+
 ## Apple and Google sign-in (T6.7)
 
 The sign-in screen (S-02) offers **Continue with Apple** (iOS only) and **Continue with Google** (iOS + Android). Both get a native ID token and exchange it with Firebase Auth (`signInWithCredential`) in `apps/mobile/lib/auth/`. They are not disabled: if a console step below is missing, the tap fails with a plain message ("That sign-in method is not set up yet") instead of a dead button. They need a **native build** (preview / production / development client); Expo Go shows "not available on this device or build".
@@ -257,7 +288,7 @@ Store submit profile (`submit.production`): iOS uploads to **TestFlight** only; 
 
 EAS Update URL in `app.config.ts`: `https://u.expo.dev/36e6ca10-4761-4338-b057-bee2208b142b` with `runtimeVersion.policy: 'appVersion'`.
 
-**OTA or new binary?** JS-only changes (screens, `lib/navigation-options.ts` header options, copy, styles) reach installed binaries with the same `version` through `publish-production-update.yml` (OTA, `production` channel). A new build is only needed for native changes: new native modules or plugins, `app.config.ts` native fields (entitlements, `infoPlist`, Firebase files), or an SDK / React Native upgrade. Navigation header options (`headerBackButtonDisplayMode`, `headerTransparent`) are JS props, so they ship OTA. An agent never runs `eas build`, `eas submit` or `eas workflow:run`; Arsalan triggers those.
+**OTA or new binary?** JS-only changes (screens, `lib/navigation-options.ts` header options, copy, styles) reach installed binaries with the same `version` through `publish-production-update.yml` (OTA, `production` channel). A new build is only needed for native changes: new native modules or plugins, `app.config.ts` native fields (entitlements, `infoPlist`, Firebase files, the Android Maps `com.google.android.geo.API_KEY` meta-data), or an SDK / React Native upgrade. The Maps key is read at prebuild from `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY`; an OTA update cannot add that manifest tag. Navigation header options (`headerBackButtonDisplayMode`, `headerTransparent`) are JS props, so they ship OTA. An agent never runs `eas build`, `eas submit` or `eas workflow:run`; Arsalan triggers those.
 
 **Observability env keys (mobile):** `EXPO_PUBLIC_SENTRY_DSN`, `EXPO_PUBLIC_POSTHOG_KEY`, and `EXPO_PUBLIC_POSTHOG_HOST` (defaults to `https://eu.i.posthog.com`) are **Plain** optional vars set per EAS environment (or in `apps/mobile/.env` locally — Expo does not read the repo-root `.env`). Because `EXPO_PUBLIC_*` vars are inlined at JS bundle time, adding or changing them in the EAS dashboard requires a new build or OTA update (`eas update` / workflow with that EAS environment) before installed devices pick them up. `eas.json` `base` sets `SENTRY_DISABLE_AUTO_UPLOAD=true`, so builds do not upload source maps (stacks appear minified in Sentry) and need no `SENTRY_AUTH_TOKEN`. Events and transactions pass through `scrubSentryEvent` / `createAnalytics` (no coordinates).
 
@@ -337,6 +368,7 @@ Create each variable once per environment (**Production**, **Preview**, and **De
 | `EXPO_PUBLIC_SITE_URL`              | Plain    | `https://wildwindow.arsalandev.studio`                                            | Same note as above                                                                                             |
 | `EXPO_PUBLIC_FIREBASE_CONFIG`       | Plain    | Firebase **web** app config JSON (one line)                                       | Email sign-in; see section above                                                                               |
 | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`  | Plain    | Google OAuth **Web** client ID (`*.apps.googleusercontent.com`, `client_type: 3`) | Required on Android for Google sign-in (and needed here for OTA); never use the Android client ID              |
+| `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY`   | Plain    | Maps SDK for Android key (package `studio.arsalandev.wildwindow` + SHA-1)         | Preview + production. Native rebuild required; OTA cannot add the manifest meta-data. Not the Firebase web key |
 | `EXPO_PUBLIC_SENTRY_DSN`            | Plain    | Sentry DSN (optional)                                                             | Leave unset to disable                                                                                         |
 | `EXPO_PUBLIC_POSTHOG_KEY` / `_HOST` | Plain    | PostHog project key / host (optional)                                             | Leave unset to disable                                                                                         |
 | `GOOGLE_SERVICES_JSON`              | **File** | Android `google-services.json` from Firebase                                      | Visibility **Sensitive**; required for Android builds                                                          |

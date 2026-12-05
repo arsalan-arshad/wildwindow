@@ -35,6 +35,10 @@ Put it in `apps/mobile/.env` (gitignored — Expo loads `.env` from the mobile p
 
 Native flows (`expo-apple-authentication`, `@react-native-google-signin/google-signin`) work in EAS builds, not Expo Go. Android also needs `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (public Google OAuth web client ID). Console checklist: [docs/EAS.md](../../docs/EAS.md#apple-and-google-sign-in-t67).
 
+## Android Maps API key
+
+The coarse cell map (`react-native-maps`) on Android needs a Maps SDK for Android key in `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY`. `app.config.ts` passes it to the `react-native-maps` config plugin, which writes `com.google.android.geo.API_KEY` at prebuild. Leave it empty for Expo Go and local config. Preview and production EAS builds need the value, then a **native rebuild** — an OTA update cannot add that manifest tag. Checklist: [docs/EAS.md](../../docs/EAS.md#android-maps-api-key-wpo-134).
+
 ## Commands
 
 **Default local path is Expo Go** (no custom `studio.arsalandev.wildwindow` install required):
