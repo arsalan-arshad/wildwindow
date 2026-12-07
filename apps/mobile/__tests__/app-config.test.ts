@@ -308,9 +308,7 @@ describe('app.config (eas init / expo config)', () => {
     expect(eas.build['production']?.android?.buildType).toBe('app-bundle');
     expect(eas.submit.production.ios?.ascAppId).toMatch(/^\d+$/);
     expect(eas.submit.production.ios?.ascAppId).toBe('6841809253');
-    expect(eas.submit.production.android?.applicationId).toBe(
-      'studio.arsalandev.wildwindow',
-    );
+    expect(eas.submit.production.android?.applicationId).toBe('studio.arsalandev.wildwindow');
     expect(eas.submit.production.android?.track).toBe('internal');
     expect(eas.submit.production.android?.releaseStatus).toBe('draft');
 
