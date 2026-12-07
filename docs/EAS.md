@@ -287,7 +287,7 @@ Every profile extends `base` (pnpm `9.15.9`, `SENTRY_DISABLE_AUTO_UPLOAD=true`) 
 
 Versioning: `app.config.ts` `version` is the user-facing version (`0.1.0`) and also the **runtime version** (OTA updates only reach binaries with the same version). Build number / `versionCode` are managed remotely (`appVersionSource: remote`) and bumped by `autoIncrement`. Bump `version` whenever native code or native config changes.
 
-Store submit profile (`submit.production`): iOS uploads to **TestFlight** only; Android uploads to the **internal** track as a **draft**. Nothing reaches the public stores until Arsalan promotes it in App Store Connect / Play Console.
+Store submit profile (`submit.production`): iOS uploads to **TestFlight** only; Android uploads to the **internal** track as a **draft** for package `studio.arsalandev.wildwindow`. Nothing reaches the public stores until Arsalan promotes it in App Store Connect / Play Console. Automated Android submit still needs the Google Service Account key assigned on EAS (see Google Play runbook + troubleshooting below).
 
 EAS Update URL in `app.config.ts`: `https://u.expo.dev/36e6ca10-4761-4338-b057-bee2208b142b` with `runtimeVersion.policy: 'appVersion'`.
 
@@ -332,7 +332,7 @@ Because the Expo project lives in `apps/mobile`, set **Project settings → GitH
 | iOS build signing                    | `eas credentials:configure-build -p ios -e production` (and development/preview as needed) | Apple Developer account                 |
 | App Store Connect API key (submit)   | `eas credentials --platform ios`                                                           | For Expo Submit                         |
 | Android keystore                     | `eas credentials --platform android`                                                       | EAS can manage                          |
-| Google Play service account (submit) | `eas credentials --platform android`                                                       | Play Console API access                 |
+| Google Play service account (submit) | Expo Credentials → Android → `studio.arsalandev.wildwindow` → GSA key, or `eas credentials -p android` | Required before dashboard / Workflows submit; see troubleshooting below |
 | Firebase native files                | EAS file env `GOOGLE_SERVICES_JSON` / `GOOGLE_SERVICES_PLIST`                              | Or local gitignored paths               |
 | Link GitHub ↔ Expo project           | expo.dev → project → GitHub                                                                | Needed before re-enabling push triggers |
 
@@ -394,9 +394,35 @@ Never add `FIREBASE_SERVICE_ACCOUNT_JSON`, database URLs or other server secrets
 2. **Create app**: name **WildWindow**, default language, **App**, **Free**, accept declarations. Package name is taken from the first upload: `studio.arsalandev.wildwindow`.
 3. Complete **App content** (privacy policy URL `https://wildwindow.arsalandev.studio/privacy`, Data safety, content rating, target audience 13+, ads: none) from [`docs/STORE_READINESS.md`](STORE_READINESS.md).
 4. **First upload is manual** (Google's API cannot create a new app's first release): run `eas build --profile production --platform android`, download the `.aab`, and upload it under **Testing → Internal testing → Create new release**. Enrol in Play App Signing when prompted.
-5. Service account for later automated submits: Google Cloud Console → enable **Google Play Android Developer API** → **IAM → Service accounts → Create** → **Keys → Add key → JSON**. In Play Console → **Users and permissions → Invite new users**, add the service account email with release permissions for this app.
-6. `cd apps/mobile && eas credentials --platform android` → production → upload the service account JSON as the **Google Service Account Key for Play Store Submissions** (and let EAS manage the upload keystore).
+5. Service account for later automated submits: Google Cloud Console → enable **Google Play Android Developer API** → **IAM → Service accounts → Create** → **Keys → Add key → JSON**. In Play Console → **Users and permissions → Invite new users**, add the service account email with release permissions for this app (app access + release to testing tracks / manage testing tracks; draft apps if offered).
+6. **Assign that key to this app on Expo** (required before any dashboard / Workflows / `--non-interactive` submit). Either:
+   - Expo dashboard → project **wildwindow** → **Credentials** → Android → **`studio.arsalandev.wildwindow`** → **Service credentials** → **Google service account key for Expo Submit** → **Add a Google Service Account Key** → upload the JSON (never commit it), or
+   - `cd apps/mobile && eas credentials --platform android` → production → **Google Service Account** → **Manage your Google Service Account Key for Play Store Submissions** → **Set up…** / upload or choose a saved key (and let EAS manage the upload keystore).
 7. New personal Play accounts must typically run a **closed test** with a minimum number of testers for about 14 days before **Production** access; check the current rule in Play Console.
+
+#### Troubleshooting: `eas-cli failed to resolve submission config` (Prepare credentials)
+
+Symptom: Expo Workflow **Submit app to Play Store** (or `deploy-to-production.yml` submit job) fails in **~20s** at **Prepare credentials** with:
+
+`eas-cli failed to resolve submission config. Add EXPO_DEBUG: "1" to the job env to see the error.`
+
+That message is a **wrapper**. Expo Submit / Workflows run `eas-cli` **non-interactively**, so they cannot prompt you to upload a key. The real underlying error is almost always:
+
+`Google Service Account Keys cannot be set up in --non-interactive mode.`
+
+Meaning: no Google Service Account key is **assigned** to package `studio.arsalandev.wildwindow` in EAS Credentials (upload keystore alone is not enough — that signs the AAB; the service account is what talks to Play Console).
+
+| Check | What to do |
+| ----- | ---------- |
+| Key assigned on Expo? | Dashboard path in step 6 above, or `eas credentials -p android` and confirm **Submissions: Google Service Account Key…** is present for `studio.arsalandev.wildwindow`. |
+| Play API enabled? | Google Cloud project that owns the key → enable **Google Play Android Developer API**. |
+| Service account invited in Play? | Play Console → **Users and permissions** → service account email has access to this app + release/testing permissions. |
+| App exists + first AAB? | Create the Play app; prefer a **manual first internal release** (step 4) before relying on API submit. |
+| See the real error next time | `deploy-to-production.yml` submit jobs set `EXPO_DEBUG: "1"`. For a one-off dashboard **Expo Submit**, re-run after the key is assigned, or locally: `cd apps/mobile && EXPO_DEBUG=1 eas submit -p android --latest --profile production` (interactive once if needed). |
+
+Repo `eas.json` `submit.production.android` already sets `applicationId`, `track: internal`, and `releaseStatus: draft`. Do **not** add `serviceAccountKeyPath` pointing at a committed JSON file. Do **not** paste the key into chat or git.
+
+This is **submit-only**: a finished production Android build can still fail when you click **Submit** on expo.dev until step 6 is done.
 
 ### 5. First build and submit
 

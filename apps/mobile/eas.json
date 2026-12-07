@@ -53,6 +53,7 @@
         "ascAppId": "6841809253"
       },
       "android": {
+        "applicationId": "studio.arsalandev.wildwindow",
         "track": "internal",
         "releaseStatus": "draft"
       }
